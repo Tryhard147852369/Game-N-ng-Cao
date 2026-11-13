@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.21960786, g: 0.21960786, b: 0.21960786, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 8bc5ac0fe40131e47928f741c680005f, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 199644c02aaad764ab340ad4746e055d, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -49644,11 +49644,11 @@ Transform:
   m_GameObject: {fileID: 630712554}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0018593326, y: -0, z: -0, w: 0.9999983}
-  m_LocalPosition: {x: -71.799995, y: -0, z: -249.43999}
+  m_LocalPosition: {x: -0.19998169, y: 0.20000076, z: -1.3999939}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1834437555}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0.213, y: 0, z: 0}
 --- !u!114 &630712558
 MonoBehaviour:
@@ -61519,7 +61519,7 @@ RectTransform:
   m_GameObject: {fileID: 803177459}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 0.69933337, y: 0.69933337, z: 0.69933337}
+  m_LocalScale: {x: 0.87833333, y: 0.87833333, z: 0.87833333}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 251781101}
@@ -142085,7 +142085,7 @@ RectTransform:
   m_Father: {fileID: 1283122366}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -146620,7 +146620,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 630712557}
   - {fileID: 1096864736}
   - {fileID: 169948991}
   - {fileID: 2130062159}
@@ -178435,6 +178434,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 705507995}
   - {fileID: 953845229}
+  - {fileID: 630712557}
   - {fileID: 1759201490}
   - {fileID: 923076135}
   - {fileID: 1421023572}
