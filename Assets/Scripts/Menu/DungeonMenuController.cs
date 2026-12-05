@@ -11,7 +11,7 @@ public sealed class DungeonMenuController : MonoBehaviour
     public TMP_Text volumeValue, sensitivityValue, loadingText;
     public Button secondLevelButton;
     // Map mới là màn 1; hầm ngục cũ là màn 2.
-    public string firstLevel = "Map2", secondLevel = "SampleScene";
+    public string firstLevel = "Man1", secondLevel = "Man2";
     private bool loading;
 
     private void Start()

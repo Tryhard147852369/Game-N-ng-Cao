@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -10,9 +10,11 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector3 velocity;
     private bool isGrounded;
+    private PlayerStamina stamina;
 
     void Start()
     {
+        stamina = GetComponent<PlayerStamina>();
         if (controller == null)
             controller = GetComponent<CharacterController>();
 
@@ -26,6 +28,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0) return;
         isGrounded = controller.isGrounded;
 
         // Giữ player dính chặt xuống sàn khi đang đứng trên mặt đất
@@ -63,7 +66,16 @@ public class PlayerMovement : MonoBehaviour
         velocity.y += gravity * Time.deltaTime;
 
         // GỘP CHUYỂN ĐỘNG VÀ TRỌNG LỰC VÀO 1 LẦN MOVE DUY NHẤT
-        Vector3 finalMovement = (move * speed) + velocity;
+        Vector3 finalMovement = (move * GetMoveSpeed(move)) + velocity;
         controller.Move(finalMovement * Time.deltaTime);
+    }
+
+    private float GetMoveSpeed(Vector3 move)
+    {
+        if (stamina == null) return speed;
+        // Chỉ chạy nhanh khi đang di chuyển, chạm đất và đóng Balo.
+        bool run = move.sqrMagnitude > .01f && isGrounded
+            && Input.GetKey(KeyCode.LeftShift) && Cursor.lockState == CursorLockMode.Locked;
+        return speed * stamina.UpdateSprint(run, Time.deltaTime);
     }
 }

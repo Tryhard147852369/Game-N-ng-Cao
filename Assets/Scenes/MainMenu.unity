@@ -10526,8 +10526,8 @@ MonoBehaviour:
   sensitivityValue: {fileID: 2015243601}
   loadingText: {fileID: 1005372159}
   secondLevelButton: {fileID: 1544670037}
-  firstLevel: Map2
-  secondLevel: SampleScene
+  firstLevel: Man1
+  secondLevel: Man2
 --- !u!114 &1992995154
 MonoBehaviour:
   m_ObjectHideFlags: 0
