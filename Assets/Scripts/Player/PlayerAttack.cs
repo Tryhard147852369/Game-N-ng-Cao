@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class PlayerAttack : MonoBehaviour
@@ -54,7 +54,8 @@ public class PlayerAttack : MonoBehaviour
         // Biến đánh dấu xem cú chém này có trúng quái hay không
         bool hitEnemy = false;
 
-        if (Physics.Raycast(ray, out hit, attackRange, enemyLayer))
+        // Vật cản phải chặn đòn đánh trước khi kiểm tra quái.
+        if (Physics.Raycast(ray, out hit, attackRange, ~0, QueryTriggerInteraction.Ignore))
         {
             Debug.Log("Đã bắn trúng vật thể: " + hit.collider.name);
 

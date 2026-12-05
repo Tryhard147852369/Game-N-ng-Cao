@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -21,6 +21,8 @@ public class EnemyFollow : MonoBehaviour
     public float patrolSpeed = 2.5f;
     public float chaseSpeed = 5f;
     public float randomPatrolRadius = 20f;
+    public bool requireLineOfSight, keepNearSpawn;
+    private Vector3 patrolOrigin;
 
     [Header("3. Cài đặt Tấn công")]
     public float attackCooldown = 0.5f;
@@ -173,6 +175,7 @@ public class EnemyFollow : MonoBehaviour
 
     void Start()
     {
+        patrolOrigin = transform.position;
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
 
@@ -212,6 +215,8 @@ public class EnemyFollow : MonoBehaviour
         }
 
         float distance = Vector3.Distance(transform.position, player.position);
+        if (requireLineOfSight && !hasSensedPlayer && !CanSeePlayer())
+            distance = float.PositiveInfinity;
 
         if (isLockedStanding)
         {
@@ -221,7 +226,7 @@ public class EnemyFollow : MonoBehaviour
         }
 
         // 1. TẤN CÔNG
-        if (distance <= attackRadius && !sensingRunning)
+        if (distance <= attackRadius && !sensingRunning && (!requireLineOfSight || CanSeePlayer()))
         {
             if (currentState != EnemyState.Attacking)
             {
@@ -568,13 +573,21 @@ public class EnemyFollow : MonoBehaviour
         if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh || isDead) return;
 
         Vector3 randomDirection = Random.insideUnitSphere * randomPatrolRadius;
-        randomDirection += transform.position;
+        randomDirection += keepNearSpawn ? patrolOrigin : transform.position;
 
         NavMeshHit hit;
         if (NavMesh.SamplePosition(randomDirection, out hit, randomPatrolRadius, NavMesh.AllAreas))
         {
             SafeSetDestination(hit.position);
         }
+    }
+
+    private bool CanSeePlayer()
+    {
+        // Tường chặn phát hiện và đánh cận chiến ở màn 1.
+        Vector3 eye = transform.position + Vector3.up * 2f;
+        return Physics.Linecast(eye, player.position, out RaycastHit hit,
+            ~0, QueryTriggerInteraction.Ignore) && hit.transform.IsChildOf(player);
     }
 
     void StopEnemy()

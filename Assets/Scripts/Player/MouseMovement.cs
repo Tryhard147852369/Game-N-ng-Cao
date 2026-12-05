@@ -12,6 +12,9 @@ public class MouseMovement : MonoBehaviour
 
     void Start()
     {
+        // Giữ góc xuất phát đã đặt trong scene.
+        YRotation = transform.localEulerAngles.y;
+        xRotation = Mathf.DeltaAngle(0, transform.localEulerAngles.x);
         // Dùng độ nhạy đã chọn trong menu, nếu có.
         mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
         //Locking the cursor to the middle of the screen and making it invisible
@@ -21,6 +24,7 @@ public class MouseMovement : MonoBehaviour
 
     void Update()
     {
+        if (Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0) return;
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
 
