@@ -4017,7 +4017,7 @@ GameObject:
   - component: {fileID: 687941613}
   - component: {fileID: 687941612}
   m_Layer: 0
-  m_Name: "CH\u01AFA M\u1EDE"
+  m_Name: "V\xC0O M\xC0N 2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4062,7 +4062,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CH\u01AFA M\u1EDE"
+  m_text: "V\xC0O M\xC0N 2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
   m_sharedMaterial: {fileID: 8478396737937418583, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
@@ -4762,8 +4762,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Ch\u01B0a m\u1EDF \u2014 \u0111ang ch\u1EDD m\xE0n ch\u01A1i th\u1EE9
-    hai."
+  m_text: "Kh\xE1m ph\xE1 nh\xE0 t\xF9 b\u1ECF hoang."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
   m_sharedMaterial: {fileID: 8478396737937418583, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
@@ -5087,7 +5086,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "02   H\u1EA6M NG\u1EE4C C\u1ED4"
+  m_text: "02   NH\xC0 T\xD9 B\u1ECE HOANG"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
   m_sharedMaterial: {fileID: 8478396737937418583, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
@@ -7422,7 +7421,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "01   NH\xC0 T\xD9 B\u1ECE HOANG"
+  m_text: "01   M\xC0N 1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
   m_sharedMaterial: {fileID: 8478396737937418583, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
@@ -8576,7 +8575,7 @@ GameObject:
   - component: {fileID: 1544670039}
   - component: {fileID: 1544670037}
   m_Layer: 0
-  m_Name: "CH\u01AFA M\u1EDE"
+  m_Name: "V\xC0O M\xC0N 2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8621,7 +8620,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 1544670038}
   m_OnClick:
     m_PersistentCalls:
@@ -8769,7 +8768,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "01  /  NH\xC0 T\xD9 B\u1ECE HOANG"
+  m_text: "01  /  M\xC0N 1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
   m_sharedMaterial: {fileID: 8478396737937418583, guid: d2dd6b30ae7ccc7479422c73e3b9f093, type: 2}
@@ -10527,8 +10526,8 @@ MonoBehaviour:
   sensitivityValue: {fileID: 2015243601}
   loadingText: {fileID: 1005372159}
   secondLevelButton: {fileID: 1544670037}
-  firstLevel: SampleScene
-  secondLevel: Level02
+  firstLevel: Map2
+  secondLevel: SampleScene
 --- !u!114 &1992995154
 MonoBehaviour:
   m_ObjectHideFlags: 0
