@@ -24245,8 +24245,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc2bf39a6915516428dac0879b42c655, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
-  currentHealth: 100
+  maxHealth: 200
+  currentHealth: 200
   healthSlider: {fileID: 437287452}
 --- !u!114 &1142658273
 MonoBehaviour:

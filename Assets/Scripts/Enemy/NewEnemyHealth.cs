@@ -136,29 +136,37 @@ public class NewEnemyHealth : MonoBehaviour
     // =========================================================================
     // HÀM NHẬN SÁT THƯƠNG CHỈ TRỪ MÁU BOSS
     // =========================================================================
-    public void TakeDamage(float amount)
+public void TakeDamage(float amount)
+{
+    TryApplyDamage(amount);
+}
+
+public bool TryApplyDamage(float amount)
+{
+    if (isDead || isInvulnerable || amount <= 0f) return false;
+
+    currentHealth = Mathf.Max(0f, currentHealth - amount);
+    EnemyHitEffect.Flash(gameObject);
+
+    UpdateHealthUI();
+
+    Debug.Log($"<color=red>[BOSS TAKEDAMAGE]</color> Máu Boss còn: {currentHealth}/{maxHealth} (Phase {(isPhaseTwo ? 2 : 1)})");
+
+    if (currentHealth <= 0f)
     {
-        if (isDead || isInvulnerable) return;
-
-        currentHealth -= amount;
-        if (currentHealth < 0) currentHealth = 0;
-
-        UpdateHealthUI();
-
-        Debug.Log($"<color=red>[BOSS TAKEDAMAGE]</color> Máu Boss còn: {currentHealth}/{maxHealth} (Phase {(isPhaseTwo ? 2 : 1)})");
-
-        if (currentHealth <= 0)
+        if (hasPhaseTwo && !isPhaseTwo)
         {
-            if (hasPhaseTwo && !isPhaseTwo)
-            {
-                TriggerPhaseTwo();
-            }
-            else
-            {
-                Die();
-            }
+            TriggerPhaseTwo();
+        }
+        else
+        {
+            Die();
         }
     }
+
+    return true;
+}
+
 
     void TriggerPhaseTwo()
     {

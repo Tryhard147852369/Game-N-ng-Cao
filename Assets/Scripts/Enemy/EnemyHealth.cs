@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -41,39 +41,41 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float damageAmount)
+public void TakeDamage(float damageAmount)
+{
+    TryApplyDamage(damageAmount);
+}
+
+public bool TryApplyDamage(float damageAmount)
+{
+    if (isDead || damageAmount <= 0f) return false;
+
+    // Creep không nhận sát thương khi đang Sniff hoặc Roar.
+    if (animator != null)
     {
-        if (isDead) return;
-
-        // 1. TỰ ĐỘNG KIỂM TRA HOẠT ẢNH TRONG ANIMATOR (Sniff / Roar)
-        if (animator != null)
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        if (stateInfo.IsName("Creep|Sniff_Action") || stateInfo.IsName("Creep|Roar_Action"))
         {
-            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-
-            if (stateInfo.IsName("Creep|Sniff_Action") || stateInfo.IsName("Creep|Roar_Action"))
-            {
-                Debug.Log("<color=yellow>[BẤT TỬ CREEP] Quái đang Sniff/Roar -> Bỏ qua sát thương!</color>");
-                return;
-            }
-        }
-
-        // 2. KIỂM TRA BIẾN isInvulnerable (Trường hợp bật thủ công bằng Code/Event)
-        if (isInvulnerable)
-        {
-            Debug.Log("<color=yellow>[BẤT TỬ CREEP] isInvulnerable = true -> Bỏ qua sát thương!</color>");
-            return;
-        }
-
-        currentHealth -= damageAmount;
-        if (currentHealth < 0) currentHealth = 0;
-
-        Debug.Log($"<color=green>[CREEP HIT]</color> Creep bị đánh! Máu còn: {currentHealth}/{maxHealth}");
-
-        if (currentHealth <= 0)
-        {
-            Die();
+            Debug.Log("<color=yellow>[BẤT TỬ CREEP] Quái đang Sniff/Roar -> Bỏ qua sát thương!</color>");
+            return false;
         }
     }
+
+    if (isInvulnerable)
+    {
+        Debug.Log("<color=yellow>[BẤT TỬ CREEP] isInvulnerable = true -> Bỏ qua sát thương!</color>");
+        return false;
+    }
+
+    currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
+    EnemyHitEffect.Flash(gameObject);
+
+    Debug.Log($"<color=green>[CREEP HIT]</color> Creep bị đánh! Máu còn: {currentHealth}/{maxHealth}");
+
+    if (currentHealth <= 0f) Die();
+    return true;
+}
+
 
     public void Die()
     {

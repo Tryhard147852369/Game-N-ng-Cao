@@ -1,10 +1,11 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI; // Thêm thư viện UI
 
 public class PlayerHealth : MonoBehaviour
 {
-    public float maxHealth = 100f;
+    public float maxHealth = 200f;
     public float currentHealth;
+    private bool isDead;
 
     [Header("--- UI THANH MÁU ---")]
     public Slider healthSlider; // Kéo HealthBar (Slider) vào đây
@@ -12,6 +13,7 @@ public class PlayerHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
+        isDead = false;
         if (healthSlider != null)
         {
             healthSlider.maxValue = maxHealth;
@@ -30,21 +32,24 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log($"<color=green>[HEAL]</color> Hồi {amount} máu! Hiện tại: {Mathf.CeilToInt(currentHealth)}/{maxHealth}");
     }
 
-    public void TakeDamage(float damage)
+public void TakeDamage(float damage)
     {
-        currentHealth -= damage;
-        if (currentHealth < 0) currentHealth = 0;
+        if (isDead || damage <= 0f) return;
 
+        currentHealth = Mathf.Max(0f, currentHealth - damage);
         UpdateHealthUI();
+        FlashScreenEdges();
         Debug.Log("Player bị đánh! Máu còn lại: " + Mathf.CeilToInt(currentHealth));
 
-        if (currentHealth <= 0) Die();
+        if (currentHealth <= 0f) Die();
     }
 
-    void Die()
+    private void Die()
     {
+        if (isDead) return;
+        isDead = true;
         Debug.Log("Player đã chết!");
-        gameObject.SetActive(false);
+        StopPlayerControls();
     }
 
     private void UpdateHealthUI()
@@ -53,5 +58,34 @@ public class PlayerHealth : MonoBehaviour
         {
             healthSlider.value = currentHealth;
         }
+    }
+
+private void FlashScreenEdges()
+    {
+        PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
+        if (flash == null) flash = gameObject.AddComponent<PlayerDamageFlash>();
+        flash.Flash();
+    }
+
+
+
+    private void StopPlayerControls()
+    {
+        DisableControl(GetComponent<PlayerMovement>());
+        DisableControl(GetComponent<MouseMovement>());
+        DisableControl(GetComponent<PlayerAttack>());
+        DisableControl(GetComponent<PlayerInteraction>());
+        DisableControl(GetComponent<PlayerStamina>());
+        DisableControl(GetComponent<ToggleUI>());
+        DisableControl(GetComponentInChildren<HotbarWeaponController>());
+
+        CharacterController controller = GetComponent<CharacterController>();
+        if (controller != null) controller.enabled = false;
+    }
+
+
+    private void DisableControl(Behaviour control)
+    {
+        if (control != null) control.enabled = false;
     }
 }

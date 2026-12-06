@@ -68,9 +68,13 @@ public class PlayerAttack : MonoBehaviour
 
             if (newEnemyHealth != null)
             {
-                if (currentDamage > 0) newEnemyHealth.TakeDamage(currentDamage);
-                hitEnemy = true; // Xác nhận ĐÃ ĐÁNH TRÚNG QUÁI
-                Debug.Log($"<color=green>ĐÃ ĐÁNH TRÚNG QUÁI (NewEnemyHealth)!</color> Gây {currentDamage} damage.");
+                if (currentDamage > 0 && newEnemyHealth.TryApplyDamage(currentDamage))
+                {
+                    EnemyHitEffect.Play(hit.point, hit.normal);
+
+                    hitEnemy = true;
+                    Debug.Log($"<color=green>ĐÃ ĐÁNH TRÚNG QUÁI (NewEnemyHealth)!</color> Gây {currentDamage} damage.");
+                }
             }
             else
             {
@@ -83,9 +87,14 @@ public class PlayerAttack : MonoBehaviour
 
                 if (enemyHealth != null)
                 {
-                    if (currentDamage > 0) enemyHealth.TakeDamage(currentDamage);
-                    hitEnemy = true; // Xác nhận ĐÃ ĐÁNH TRÚNG QUÁI
-                    Debug.Log($"<color=green>ĐÃ ĐÁNH TRÚNG QUÁI (EnemyHealth)!</color> Gây {currentDamage} damage.");
+                    if (currentDamage > 0 && enemyHealth.TryApplyDamage(currentDamage))
+                    {
+                        EnemyHitEffect.Play(hit.point, hit.normal);
+
+
+                        hitEnemy = true;
+                        Debug.Log($"<color=green>ĐÃ ĐÁNH TRÚNG QUÁI (EnemyHealth)!</color> Gây {currentDamage} damage.");
+                    }
                 }
             }
         }
