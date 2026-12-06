@@ -146,7 +146,9 @@ public bool TryApplyDamage(float amount)
     if (isDead || isInvulnerable || amount <= 0f) return false;
 
     currentHealth = Mathf.Max(0f, currentHealth - amount);
-    EnemyHitEffect.Flash(gameObject);
+    
+    GameSoundEffects.PlayMonsterHit(transform.position);
+EnemyHitEffect.Flash(gameObject);
 
     UpdateHealthUI();
 

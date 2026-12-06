@@ -8,17 +8,65 @@ public sealed class GothicInventoryGraphic : MaskableGraphic
 {
     public enum Surface { Panel, Slot, Hotbar }
     public Surface surface;
-    [Range(0f, 1f)] public float highlight;
+    [Range(0f, 1f)] 
+    public Sprite bloodlinesSkin;
+    public override Texture mainTexture => bloodlinesSkin != null ? bloodlinesSkin.texture : base.mainTexture;
+public float highlight;
 
     private static Color C(string hex) { Color c; ColorUtility.TryParseHtmlString("#" + hex, out c); return c; }
 
-    protected override void OnPopulateMesh(VertexHelper vh)
+protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
         Rect r = rectTransform.rect;
         if (r.width <= 0 || r.height <= 0) return;
+
+        if (bloodlinesSkin != null)
+        {
+            DrawSkin(vh, r);
+            return;
+        }
+
         if (surface == Surface.Slot) DrawSlot(vh, r); else DrawPanel(vh, r);
     }
+
+private void DrawSkin(VertexHelper vh, Rect r)
+    {
+        Rect tex = bloodlinesSkin.textureRect;
+        Vector4 border = bloodlinesSkin.border;
+        float left = Mathf.Min(border.x, r.width * .5f);
+        float right = Mathf.Min(border.z, r.width * .5f);
+        float bottom = Mathf.Min(border.y, r.height * .5f);
+        float top = Mathf.Min(border.w, r.height * .5f);
+        float[] x = { r.xMin, r.xMin + left, r.xMax - right, r.xMax };
+        float[] y = { r.yMin, r.yMin + bottom, r.yMax - top, r.yMax };
+        float[] u = { tex.x, tex.x + border.x, tex.xMax - border.z, tex.xMax };
+        float[] v = { tex.y, tex.y + border.y, tex.yMax - border.w, tex.yMax };
+        Color tint = surface == Surface.Slot
+            ? Color.Lerp(color, new Color(1f, .55f, .55f, color.a), highlight * .3f)
+            : color;
+
+        for (int row = 0; row < 3; row++)
+        for (int col = 0; col < 3; col++)
+        {
+            AddSkinQuad(vh, x[col], y[row], x[col + 1], y[row + 1],
+                new Vector2(u[col] / bloodlinesSkin.texture.width, v[row] / bloodlinesSkin.texture.height),
+                new Vector2(u[col + 1] / bloodlinesSkin.texture.width, v[row + 1] / bloodlinesSkin.texture.height), tint);
+        }
+    }
+
+    private void AddSkinQuad(VertexHelper vh, float xMin, float yMin, float xMax, float yMax,
+        Vector2 uvMin, Vector2 uvMax, Color tint)
+    {
+        int start = vh.currentVertCount;
+        vh.AddVert(new Vector3(xMin, yMin), tint, new Vector2(uvMin.x, uvMin.y));
+        vh.AddVert(new Vector3(xMin, yMax), tint, new Vector2(uvMin.x, uvMax.y));
+        vh.AddVert(new Vector3(xMax, yMax), tint, new Vector2(uvMax.x, uvMax.y));
+        vh.AddVert(new Vector3(xMax, yMin), tint, new Vector2(uvMax.x, uvMin.y));
+        vh.AddTriangle(start, start + 1, start + 2);
+        vh.AddTriangle(start, start + 2, start + 3);
+    }
+
 
     private void DrawPanel(VertexHelper v, Rect r)
     {

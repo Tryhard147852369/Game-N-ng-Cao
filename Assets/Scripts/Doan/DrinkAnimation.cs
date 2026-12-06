@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public class DrinkAnimation : MonoBehaviour
@@ -122,42 +122,41 @@ public class DrinkAnimation : MonoBehaviour
         }
     }
 
-    private IEnumerator PlayAudioCustomRangeRoutine()
+private IEnumerator PlayAudioCustomRangeRoutine()
     {
-        // 1. Chờ khoảng thời gian trễ (nếu có)
         if (audioStartDelay > 0f)
         {
             yield return new WaitForSeconds(audioStartDelay);
         }
 
-        if (audioSource != null && drinkSound != null)
+        if (audioSource == null || drinkSound == null) yield break;
+
+        audioSource.clip = drinkSound;
+
+        float startTime = audioStartTime;
+        float endTime = audioEndTime;
+
+        // Nếu mốc cắt vượt quá độ dài clip, phát lại toàn bộ âm thanh.
+        if (audioEndTime > drinkSound.length)
         {
-            audioSource.clip = drinkSound;
+            startTime = 0f;
+            endTime = drinkSound.length;
+        }
 
-            // 2. Tua đến mốc thời gian bắt đầu trong file âm thanh
-            if (audioStartTime > 0f && audioStartTime < drinkSound.length)
-            {
-                audioSource.time = audioStartTime;
-            }
-            else
-            {
-                audioSource.time = 0f;
-            }
+        audioSource.time = startTime > 0f && startTime < drinkSound.length
+            ? startTime
+            : 0f;
+        audioSource.Play();
 
-            audioSource.Play();
+        float effectiveEndTime = endTime > audioSource.time && endTime <= drinkSound.length
+            ? endTime
+            : drinkSound.length;
+        float playDuration = effectiveEndTime - audioSource.time;
 
-            // 3. Tính độ dài cần phát và dừng khi chạm mốc audioEndTime
-            float effectiveEndTime = (audioEndTime > audioStartTime && audioEndTime <= drinkSound.length)
-                ? audioEndTime
-                : drinkSound.length;
-
-            float playDuration = effectiveEndTime - audioSource.time;
-
-            if (playDuration > 0f)
-            {
-                yield return new WaitForSeconds(playDuration);
-                audioSource.Stop();
-            }
+        if (playDuration > 0f)
+        {
+            yield return new WaitForSeconds(playDuration);
+            audioSource.Stop();
         }
     }
     #endregion

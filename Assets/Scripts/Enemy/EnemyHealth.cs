@@ -68,7 +68,9 @@ public bool TryApplyDamage(float damageAmount)
     }
 
     currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
-    EnemyHitEffect.Flash(gameObject);
+    
+        GameSoundEffects.PlayMonsterHit(transform.position);
+EnemyHitEffect.Flash(gameObject);
 
     Debug.Log($"<color=green>[CREEP HIT]</color> Creep bị đánh! Máu còn: {currentHealth}/{maxHealth}");
 

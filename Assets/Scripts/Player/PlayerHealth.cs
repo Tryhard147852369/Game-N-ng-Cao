@@ -21,14 +21,14 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    public void Heal(float amount)
+public void Heal(float amount)
     {
-        if (currentHealth >= maxHealth) return;
+        if (currentHealth >= maxHealth || amount <= 0f) return;
 
-        currentHealth += amount;
-        if (currentHealth > maxHealth) currentHealth = maxHealth;
-
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         UpdateHealthUI();
+        GameSoundEffects.PlayHealing(transform.position);
+
         Debug.Log($"<color=green>[HEAL]</color> Hồi {amount} máu! Hiện tại: {Mathf.CeilToInt(currentHealth)}/{maxHealth}");
     }
 

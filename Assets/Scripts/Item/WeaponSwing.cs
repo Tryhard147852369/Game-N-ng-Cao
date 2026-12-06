@@ -47,11 +47,12 @@ public class WeaponSwing : MonoBehaviour
         }
     }
 
-    private IEnumerator SwingRoutine()
+private IEnumerator SwingRoutine()
     {
         IsAttacking = true;
+        GameSoundEffects.PlaySwing(transform.position);
 
-        // 1. QUÉT SÁT THƯƠNG NGAY KHI VUNG VŨ KHÍ
+        // Quét sát thương ngay khi vung vũ khí.
         CheckHitEnemies();
 
         Quaternion targetRotation = originalRotation * Quaternion.Euler(slashRotation);

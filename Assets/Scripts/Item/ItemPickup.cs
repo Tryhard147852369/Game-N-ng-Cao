@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ItemPickup : MonoBehaviour
 {
@@ -7,7 +7,7 @@ public class ItemPickup : MonoBehaviour
     public int amount = 1;
 
     // Hàm Pickup nhận tham số InventoryManager từ PlayerInteraction truyền sang
-    public void Pickup(InventoryManager inventory)
+public void Pickup(InventoryManager inventory)
     {
         Debug.Log($"[PICKUP TEST] Đã bấm nhặt thành công vật thể: {gameObject.name}");
 
@@ -25,6 +25,8 @@ public class ItemPickup : MonoBehaviour
 
             if (success)
             {
+                GameSoundEffects.PlayPickup(transform.position);
+
                 if (ItemNotification.Instance != null)
                 {
                     ItemNotification.Instance.ClearHint();
