@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -89,7 +89,10 @@ public class WeaponSwing : MonoBehaviour
             if (enemyHealth != null && !hitEnemies.Contains(enemyHealth.gameObject))
             {
                 hitEnemies.Add(enemyHealth.gameObject);
-                enemyHealth.TakeDamage(damage);
+                if (enemyHealth.TryApplyDamage(damage))
+                {
+                    ShowHitEffect(col, center);
+                }
                 continue;
             }
 
@@ -100,11 +103,22 @@ public class WeaponSwing : MonoBehaviour
             if (newEnemyHealth != null && !hitEnemies.Contains(newEnemyHealth.gameObject))
             {
                 hitEnemies.Add(newEnemyHealth.gameObject);
-                newEnemyHealth.TakeDamage(damage); // Hàm TakeDamage này sẽ tự kiểm tra idle1/Rage để chặn sát thương
+                if (newEnemyHealth.TryApplyDamage(damage))
+                {
+                    ShowHitEffect(col, center);
+                }
                 continue;
             }
         }
     }
+
+    private void ShowHitEffect(Collider enemy, Vector3 attackCenter)
+    {
+        Vector3 point = enemy.ClosestPoint(attackCenter);
+        Vector3 normal = (point - enemy.bounds.center).normalized;
+        EnemyHitEffect.Play(point, normal);
+    }
+
 
     public void ResetPosition()
     {
