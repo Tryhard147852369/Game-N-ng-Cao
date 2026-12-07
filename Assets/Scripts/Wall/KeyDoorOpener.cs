@@ -10,7 +10,7 @@ public class KeyDoorOpener : MonoBehaviour
 
     private void Update()
     {
-        // Khi chìa khóa đang được cầm trên tay và bấm Chuột Phải
+        // Cho phép dùng chìa khóa bằng chuột phải.
         if (Input.GetMouseButtonDown(1))
         {
             TryUnlockDoor();
@@ -22,38 +22,19 @@ public class KeyDoorOpener : MonoBehaviour
         Camera mainCam = Camera.main;
         if (mainCam == null) return;
 
-        // Bắn tia Raycast từ tâm màn hình
+        // Tìm cánh cửa đầu tiên dưới tâm ngắm.
         Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        RaycastHit[] hits = Physics.RaycastAll(ray, interactDistance);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        Transform player = mainCam.transform.root;
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
+        foreach (RaycastHit hit in hits)
         {
-            // Tìm script DoorTarget trên Cửa được nhắm tới (bao gồm cả object con)
-            DoorTarget door = hit.transform.GetComponentInParent<DoorTarget>();
+            if (hit.transform == player || hit.transform.IsChildOf(player)) continue;
 
-            if (door != null)
-            {
-                // So sánh mã chìa khóa với mã Cửa yêu cầu
-                if (door.requiredKeyID == keyID)
-                {
-                    Debug.Log($"<color=green>[SUCCESS]</color> Chìa khóa '{keyID}' khớp với Cửa! Đã mở.");
-
-                    // 1. Mở / Ẩn cửa
-                    door.OpenDoor();
-
-                    // 2. Xóa chìa khóa khỏi túi đồ
-                    if (InventoryManager.Instance != null)
-                    {
-                        InventoryManager.Instance.RemoveWeaponFromInventory("Key_01");
-                    }
-
-                    // 3. Ẩn chìa khóa trên tay
-                    gameObject.SetActive(false);
-                }
-                else
-                {
-                    Debug.LogWarning($"[FAIL] Chìa khóa '{keyID}' KHÔNG khớp! Cửa này cần chìa '{door.requiredKeyID}'.");
-                }
-            }
+            DoorController door = hit.collider.GetComponentInParent<DoorController>();
+            if (door != null) door.TryOpenDoor();
+            return;
         }
     }
 }

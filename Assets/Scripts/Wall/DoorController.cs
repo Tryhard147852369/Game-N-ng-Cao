@@ -1,82 +1,146 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
 
 public class DoorController : MonoBehaviour
 {
-    [Header("Chìa khóa trên tay Player (RightHand -> Key_01)")]
     public GameObject keyInHand;
-
-    [Header("Khoảng cách mở cửa tối đa")]
-    public float interactDistance = 10f;
-
-    [Header("Tùy chọn: Xóa chìa khóa khỏi tay & kho đồ sau khi mở?")]
+    public float interactDistance = 5f;
     public bool destroyKeyAfterUse = true;
+    public float openAngle = 100f;
+    public float openDuration = 1.1f;
+    public float keyTurnAngle = 155f;
+    public float keyTurnDuration = 0.75f;
+    public float keyPushDistance = 0.12f;
+    public AudioClip openSound;
+
+    private Quaternion closedRotation;
+    private bool isOpening;
+    private bool isOpen;
+    private float leafDirection = 1f;
+
+    private void Awake()
+    {
+        PrepareHinge();
+        closedRotation = transform.localRotation;
+        if (openSound == null) openSound = Resources.Load<AudioClip>("SFX/DoorOpen");
+    }
 
     private void Update()
     {
-        // Bấm Chuột Trái (Left Click)
-        if (Input.GetMouseButtonDown(0))
-        {
-            TryOpenDoor();
-        }
+        if (Input.GetMouseButtonDown(0)) TryOpenDoor();
     }
 
-    private void TryOpenDoor()
+    public void TryOpenDoor()
     {
-        Camera mainCam = Camera.main;
-        if (mainCam == null)
-        {
-            Debug.LogError("[DOOR TEST] Không tìm thấy Main Camera!");
-            return;
-        }
+        if (isOpen || isOpening || keyInHand == null || !keyInHand.activeInHierarchy) return;
 
-        // Bắn tia Raycast từ tâm màn hình
-        Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Camera camera = Camera.main;
+        if (camera == null) return;
 
-        // Lấy tất cả vật thể nằm trên đường bắn
+        Ray ray = camera.ViewportPointToRay(new Vector3(0.5f, 0.5f));
         RaycastHit[] hits = Physics.RaycastAll(ray, interactDistance);
-
-        bool foundDoor = false;
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        Transform player = camera.transform.root;
 
         foreach (RaycastHit hit in hits)
         {
-            // Bỏ qua nếu tia đâm trúng bản thân Player
-            if (hit.transform.CompareTag("Player")) continue;
+            if (hit.transform == player || hit.transform.IsChildOf(player)) continue;
 
-            // Kiểm tra nếu trúng Cửa này hoặc phần mô hình con thuộc Cửa
-            if (hit.transform == transform || hit.transform.IsChildOf(transform) || hit.transform.root == transform.root)
-            {
-                foundDoor = true;
-
-                // Kiểm tra chìa khóa Key_01 trên tay Player có đang bật (đang cầm) hay không
-                if (keyInHand != null && keyInHand.activeSelf)
-                {
-                    Debug.Log("<color=green>[DOOR TEST] MỞ CỬA THÀNH CÔNG!</color>");
-
-                    if (destroyKeyAfterUse)
-                    {
-                        keyInHand.SetActive(false);
-
-                        if (InventoryManager.Instance != null)
-                        {
-                            InventoryManager.Instance.RemoveWeaponFromInventory("Key_01");
-                        }
-                    }
-
-                    // Cửa ẩn đi
-                    gameObject.SetActive(false);
-                }
-                else
-                {
-                    Debug.LogWarning("[DOOR TEST] Cửa bị khóa! Bạn cần bấm phím Hotbar cầm Key_01 lên tay.");
-                }
-
-                break;
-            }
+            DoorController target = hit.collider.GetComponentInParent<DoorController>();
+            if (target == null) return;
+            if (target == this) StartCoroutine(OpenDoor());
+            return;
         }
+    }
 
-        if (!foundDoor)
+private IEnumerator OpenDoor()
+    {
+        isOpening = true;
+
+        PlayerCharacterAnimation characterAnimation = keyInHand.GetComponentInParent<PlayerCharacterAnimation>();
+        if (characterAnimation != null) characterAnimation.PlayUnlock();
+
+
+        // Nâng chìa vào trước mặt rồi xoay ngang để chuyển động dễ thấy.
+        Transform key = keyInHand.transform;
+        Vector3 keyPosition = key.localPosition;
+        Quaternion keyRotation = key.localRotation;
+        Vector3 insertedPosition = keyPosition + new Vector3(-0.1f, 0.16f, Mathf.Max(keyPushDistance, 0.22f));
+        Quaternion turnedRotation = keyRotation * Quaternion.AngleAxis(Mathf.Max(keyTurnAngle, 110f), Vector3.right);
+        float turnDuration = Mathf.Max(keyTurnDuration, 1.1f);
+
+        yield return TurnKey(key, keyPosition, keyRotation, insertedPosition, turnedRotation, turnDuration * 0.55f);
+        yield return new WaitForSeconds(0.15f);
+        yield return TurnKey(key, insertedPosition, turnedRotation, keyPosition, keyRotation, turnDuration * 0.45f);
+
+        if (openSound != null) AudioSource.PlayClipAtPoint(openSound, transform.position, 0.8f);
+
+        Camera camera = Camera.main;
+        float side = camera != null && Vector3.Dot(camera.transform.position - transform.position, transform.forward) < 0f ? -1f : 1f;
+        Quaternion openRotation = closedRotation * Quaternion.Euler(0f, openAngle * side * leafDirection, 0f);
+        float elapsed = 0f;
+
+        while (elapsed < openDuration)
         {
-            Debug.Log("[DOOR TEST] Hãy tiến lại gần Cửa hơn và chĩa tâm ngắm chính xác vào Cửa.");
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / openDuration);
+            t = t * t * (3f - 2f * t);
+            transform.localRotation = Quaternion.Slerp(closedRotation, openRotation, t);
+            yield return null;
         }
+
+        transform.localRotation = openRotation;
+        NavMeshObstacle obstacle = GetComponent<NavMeshObstacle>();
+        if (obstacle != null) obstacle.enabled = false;
+
+        if (destroyKeyAfterUse)
+        {
+            if (InventoryManager.Instance != null) InventoryManager.Instance.RemoveWeaponFromInventory("Key_01");
+            else keyInHand.SetActive(false);
+        }
+
+        isOpen = true;
+        isOpening = false;
+    }
+
+    private IEnumerator TurnKey(Transform key, Vector3 startPosition, Quaternion startRotation,
+        Vector3 endPosition, Quaternion endRotation, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            t = t * t * (3f - 2f * t);
+            key.localPosition = Vector3.Lerp(startPosition, endPosition, t);
+            key.localRotation = Quaternion.Slerp(startRotation, endRotation, t);
+            yield return null;
+        }
+
+        key.localPosition = endPosition;
+        key.localRotation = endRotation;
+    }
+
+    private void PrepareHinge()
+    {
+        MeshFilter mesh = GetComponent<MeshFilter>();
+        if (mesh == null || mesh.sharedMesh == null) return;
+
+        Bounds bounds = mesh.sharedMesh.bounds;
+        bool originAtEdge = Mathf.Min(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)) < bounds.size.x * 0.12f;
+        if (originAtEdge)
+        {
+            leafDirection = Mathf.Abs(bounds.min.x) < Mathf.Abs(bounds.max.x) ? 1f : -1f;
+            return;
+        }
+
+        Transform oldParent = transform.parent;
+        Vector3 hingePosition = transform.TransformPoint(new Vector3(bounds.min.x, 0f, 0f));
+        Quaternion hingeRotation = transform.rotation;
+        Transform hinge = new GameObject(name + " Hinge").transform;
+        hinge.SetParent(oldParent, true);
+        hinge.SetPositionAndRotation(hingePosition, hingeRotation);
+        transform.SetParent(hinge, true);
     }
 }

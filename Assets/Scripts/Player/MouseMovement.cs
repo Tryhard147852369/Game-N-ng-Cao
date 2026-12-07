@@ -11,27 +11,33 @@ public class MouseMovement : MonoBehaviour
     private Transform cameraPivot;
     private Transform playerCamera;
     private bool thirdPerson;
+    private Camera viewCameraComponent;
+    private float thirdPersonFov;
+    private const float firstPersonFov = 72f;
 
-    private void Start()
+private void Start()
+{
+    var camera = GetComponentInChildren<Camera>();
+    if (camera != null)
     {
-        var camera = GetComponentInChildren<Camera>();
-        if (camera != null)
-        {
-            playerCamera = camera.transform;
-            firstPersonPosition = transform.InverseTransformPoint(playerCamera.position);
-            firstPersonPosition.y = 1.25f;
-            cameraPivot = new GameObject("Camera Pivot").transform;
-            cameraPivot.SetParent(transform, false);
-            playerCamera.SetParent(cameraPivot, false);
-            playerCamera.localPosition = Vector3.zero;
-        }
-
-        yaw = transform.localEulerAngles.y;
-        mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        ApplyView();
+        viewCameraComponent = camera;
+        thirdPersonFov = camera.fieldOfView;
+        playerCamera = camera.transform;
+        firstPersonPosition = transform.InverseTransformPoint(playerCamera.position);
+        firstPersonPosition.y = 1.65f;
+        firstPersonPosition.z = 0.08f;
+        cameraPivot = new GameObject("Camera Pivot").transform;
+        cameraPivot.SetParent(transform, false);
+        playerCamera.SetParent(cameraPivot, false);
+        playerCamera.localPosition = Vector3.zero;
     }
+
+    yaw = transform.localEulerAngles.y;
+    mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
+    Cursor.lockState = CursorLockMode.Locked;
+    Cursor.visible = false;
+    ApplyView();
+}
 
     private void Update()
     {
@@ -51,16 +57,19 @@ public class MouseMovement : MonoBehaviour
             cameraPivot.localRotation = Quaternion.Euler(pitch + (thirdPerson ? thirdPersonLookDown : 0f), 0f, 0f);
     }
 
-    private void ApplyView()
+private void ApplyView()
+{
+    if (cameraPivot != null)
     {
-        if (cameraPivot != null)
-        {
-            cameraPivot.localPosition = thirdPerson ? new Vector3(0.75f, 1.8f, 0f) : firstPersonPosition;
-            playerCamera.localPosition = thirdPerson ? new Vector3(0f, 0f, -4.5f) : Vector3.zero;
-            cameraPivot.localRotation = Quaternion.Euler(pitch + (thirdPerson ? thirdPersonLookDown : 0f), 0f, 0f);
-        }
-
-        var character = GetComponent<PlayerCharacterAnimation>();
-        if (character != null) character.SetView(thirdPerson, playerCamera);
+        cameraPivot.localPosition = thirdPerson ? new Vector3(0.75f, 1.8f, 0f) : firstPersonPosition;
+        playerCamera.localPosition = thirdPerson ? new Vector3(0f, 0f, -4.5f) : Vector3.zero;
+        cameraPivot.localRotation = Quaternion.Euler(pitch + (thirdPerson ? thirdPersonLookDown : 0f), 0f, 0f);
     }
+
+    if (viewCameraComponent != null)
+        viewCameraComponent.fieldOfView = thirdPerson ? thirdPersonFov : firstPersonFov;
+
+    var character = GetComponent<PlayerCharacterAnimation>();
+    if (character != null) character.SetView(thirdPerson, playerCamera);
+}
 }

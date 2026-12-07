@@ -33,7 +33,7 @@ public class PlayerAttack : MonoBehaviour
         // 2. Kiểm tra nếu chuột đang bấm lên UI / Ô Slot -> KHÔNG cho tấn công
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0) && GetActiveWeaponData() != null)
         {
             Attack();
         }
@@ -124,16 +124,18 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    private WeaponData GetActiveWeaponData()
+private WeaponData GetActiveWeaponData()
     {
         if (hotbarController == null || hotbarController.weapon3DModels == null) return null;
 
-        foreach (GameObject weaponObj in hotbarController.weapon3DModels)
+        foreach (GameObject item in hotbarController.weapon3DModels)
         {
-            if (weaponObj != null && weaponObj.activeSelf)
-            {
-                return weaponObj.GetComponent<WeaponData>();
-            }
+            if (item == null || !item.activeSelf ||
+                item.name.IndexOf("Key", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
+
+            WeaponData weapon = item.GetComponent<WeaponData>();
+            if (weapon != null && weapon.damage > 0) return weapon;
         }
         return null;
     }

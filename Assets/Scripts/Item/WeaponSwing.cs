@@ -34,6 +34,7 @@ public class WeaponSwing : MonoBehaviour
     private Vector3 originalScale;
     private bool isHeldWeapon;
     private bool isAxeWeapon;
+    private bool canSwing = true;
     private Vector3 IdlePosition => originalPosition;
 
     private void Awake()
@@ -43,6 +44,8 @@ public class WeaponSwing : MonoBehaviour
         originalScale = transform.localScale;
         isHeldWeapon = transform.parent != null && transform.parent.name == "RightHand";
         WeaponData weaponData = GetComponent<WeaponData>();
+        canSwing = weaponData != null && weaponData.damage > 0 &&
+            !gameObject.name.ToLowerInvariant().Contains("key");
         isAxeWeapon = gameObject.name.ToLowerInvariant().Contains("axe") ||
             (weaponData != null && weaponData.weaponName.ToLowerInvariant().Contains("axe"));
         if (isHeldWeapon)
@@ -63,6 +66,7 @@ public class WeaponSwing : MonoBehaviour
 
     private void Update()
     {
+        if (!canSwing) return;
         if (inventoryPanel != null && inventoryPanel.activeSelf) return;
 
         // Click chuột trái để chém
@@ -74,7 +78,11 @@ public class WeaponSwing : MonoBehaviour
 
     private IEnumerator SwingRoutine()
     {
-        IsAttacking = true;
+        originalPosition = transform.localPosition;
+        originalRotation = transform.localRotation;
+        originalScale = transform.localScale;
+        
+IsAttacking = true;
         GameSoundEffects.PlaySwing(transform.position);
 
         float totalDuration = Mathf.Max(attackDuration, 0.3f);
