@@ -1,44 +1,66 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MouseMovement : MonoBehaviour
 {
-
     public float mouseSensitivity = 100f;
+    private const float thirdPersonLookDown = 4f;
 
-    float xRotation = 0f;
-    float YRotation = 0f;
+    private float pitch;
+    private float yaw;
+    private Vector3 firstPersonPosition;
+    private Transform cameraPivot;
+    private Transform playerCamera;
+    private bool thirdPerson;
 
-    void Start()
+    private void Start()
     {
-        // Giữ góc xuất phát đã đặt trong scene.
-        YRotation = transform.localEulerAngles.y;
-        xRotation = Mathf.DeltaAngle(0, transform.localEulerAngles.x);
-        // Dùng độ nhạy đã chọn trong menu, nếu có.
+        var camera = GetComponentInChildren<Camera>();
+        if (camera != null)
+        {
+            playerCamera = camera.transform;
+            firstPersonPosition = transform.InverseTransformPoint(playerCamera.position);
+            firstPersonPosition.y = 1.25f;
+            cameraPivot = new GameObject("Camera Pivot").transform;
+            cameraPivot.SetParent(transform, false);
+            playerCamera.SetParent(cameraPivot, false);
+            playerCamera.localPosition = Vector3.zero;
+        }
+
+        yaw = transform.localEulerAngles.y;
         mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
-        //Locking the cursor to the middle of the screen and making it invisible
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        ApplyView();
     }
 
-    void Update()
+    private void Update()
     {
-        if (Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0) return;
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+        if (Input.GetKeyDown(KeyCode.V) && Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0f)
+        {
+            thirdPerson = !thirdPerson;
+            ApplyView();
+        }
 
-        //control rotation around x axis (Look up and down)
-        xRotation -= mouseY;
+        if (Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0f) return;
 
-        //we clamp the rotation so we cant Over-rotate (like in real life)
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        yaw += Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime, -80f, 80f);
+        transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
-        //control rotation around y axis (Look up and down)
-        YRotation += mouseX;
+        if (cameraPivot != null)
+            cameraPivot.localRotation = Quaternion.Euler(pitch + (thirdPerson ? thirdPersonLookDown : 0f), 0f, 0f);
+    }
 
-        //applying both rotations
-        transform.localRotation = Quaternion.Euler(xRotation, YRotation, 0f);
+    private void ApplyView()
+    {
+        if (cameraPivot != null)
+        {
+            cameraPivot.localPosition = thirdPerson ? new Vector3(0.75f, 1.8f, 0f) : firstPersonPosition;
+            playerCamera.localPosition = thirdPerson ? new Vector3(0f, 0f, -4.5f) : Vector3.zero;
+            cameraPivot.localRotation = Quaternion.Euler(pitch + (thirdPerson ? thirdPersonLookDown : 0f), 0f, 0f);
+        }
 
+        var character = GetComponent<PlayerCharacterAnimation>();
+        if (character != null) character.SetView(thirdPerson, playerCamera);
     }
 }

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2baaa643f3777f640898b98f3d28ce12, type: 3}
   m_Name: Food_bread_1
   m_EditorClassIdentifier: 
-  itemName: Food_bread_1
-  icon: {fileID: 21300000, guid: a5d9435e8cc5e874295a3a97df9a68af, type: 3}
+  itemName: Apple
+  icon: {fileID: 21300000, guid: d70667d03083b114387180bd2644d26a, type: 3}
   itemType: 0
   maxStack: 64
   itemPrefab: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}

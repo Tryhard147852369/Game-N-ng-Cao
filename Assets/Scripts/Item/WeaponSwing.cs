@@ -8,7 +8,15 @@ public class WeaponSwing : MonoBehaviour
     public GameObject inventoryPanel;
 
     [Header("--- CẤU HÌNH GÓC CHÉM ---")]
-    public Vector3 slashRotation = new Vector3(-15f, 60f, 0f);
+    public Vector3 windupRotation = new Vector3(-85f, 0f, 0f);
+    public Vector3 slashRotation = new Vector3(65f, 0f, 0f);
+    public Vector3 heldLocalPosition = new Vector3(0.28f, -0.3f, 0.65f);
+    public float heldWindupAngle = -65f;
+    public float heldStrikeAngle = 65f;
+    public float lengthMultiplier = 1.12f;
+    public float windupHeight = 0.2f;
+    public float strikeDrop = 0.28f;
+    public float returnDuration = 0.08f;
 
     [Header("--- CẤU HÌNH TỐC ĐỘ & TẦM ĐÁNH ---")]
     public float attackDuration = 0.2f;
@@ -23,11 +31,28 @@ public class WeaponSwing : MonoBehaviour
 
     private Vector3 originalPosition;
     private Quaternion originalRotation;
+    private Vector3 originalScale;
+    private bool isHeldWeapon;
+    private bool isAxeWeapon;
+    private Vector3 IdlePosition => originalPosition;
 
     private void Awake()
     {
         originalPosition = transform.localPosition;
         originalRotation = transform.localRotation;
+        originalScale = transform.localScale;
+        isHeldWeapon = transform.parent != null && transform.parent.name == "RightHand";
+        WeaponData weaponData = GetComponent<WeaponData>();
+        isAxeWeapon = gameObject.name.ToLowerInvariant().Contains("axe") ||
+            (weaponData != null && weaponData.weaponName.ToLowerInvariant().Contains("axe"));
+        if (isHeldWeapon)
+        {
+            originalPosition = heldLocalPosition;
+            originalRotation = GetHeldRotation();
+            transform.localPosition = originalPosition;
+            transform.localRotation = originalRotation;
+            transform.localScale = new Vector3(originalScale.x, originalScale.y * lengthMultiplier, originalScale.z);
+        }
     }
 
     private void OnEnable()
@@ -47,31 +72,96 @@ public class WeaponSwing : MonoBehaviour
         }
     }
 
-private IEnumerator SwingRoutine()
+    private IEnumerator SwingRoutine()
     {
         IsAttacking = true;
         GameSoundEffects.PlaySwing(transform.position);
 
-        // Quét sát thương ngay khi vung vũ khí.
+        float totalDuration = Mathf.Max(attackDuration, 0.3f);
+        float raiseDuration = Mathf.Clamp(totalDuration * 0.4f, 0.08f, 0.16f);
+        float strikeDuration = totalDuration - raiseDuration;
+
+        Vector3 raisedPosition = IdlePosition + Vector3.up * windupHeight;
+        Vector3 strikePosition = IdlePosition + Vector3.down * strikeDrop;
+        Quaternion raisedRotation = GetSwingRotation(isHeldWeapon ? heldWindupAngle : windupRotation.x, windupRotation);
+        Quaternion strikeRotation = GetSwingRotation(isHeldWeapon ? heldStrikeAngle : slashRotation.x, slashRotation);
+
+
+
+        // Nhấc vũ khí lên rồi mới vung xuống tới điểm va chạm.
+        yield return AnimateTo(raisedPosition, raisedRotation, raiseDuration);
+        yield return AnimateTo(strikePosition, strikeRotation, strikeDuration);
         CheckHitEnemies();
 
-        Quaternion targetRotation = originalRotation * Quaternion.Euler(slashRotation);
-
-        float elapsed = 0f;
-        while (elapsed < attackDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / attackDuration;
-            transform.localRotation = Quaternion.Slerp(originalRotation, targetRotation, t);
-            yield return null;
-        }
-
         yield return new WaitForSeconds(attackCooldown);
-
-        ResetPosition();
+        yield return AnimateTo(IdlePosition, originalRotation, returnDuration);
         IsAttacking = false;
     }
 
+    private Quaternion GetHeldRotation()
+    {
+        MeshFilter meshFilter = GetComponent<MeshFilter>();
+        if (meshFilter == null || meshFilter.sharedMesh == null)
+        {
+            return Quaternion.Euler(90f, 0f, 0f);
+        }
+
+        Vector3 size = meshFilter.sharedMesh.bounds.size;
+        Vector3[] axes = { Vector3.right, Vector3.up, Vector3.forward };
+        float[] lengths = { size.x, size.y, size.z };
+
+        for (int i = 0; i < lengths.Length - 1; i++)
+        {
+            for (int j = i + 1; j < lengths.Length; j++)
+            {
+                if (lengths[j] > lengths[i])
+                {
+                    float length = lengths[i];
+                    lengths[i] = lengths[j];
+                    lengths[j] = length;
+
+                    Vector3 axis = axes[i];
+                    axes[i] = axes[j];
+                    axes[j] = axis;
+                }
+            }
+        }
+
+        Quaternion pointForward = Quaternion.FromToRotation(axes[0], Vector3.forward);
+        Vector3 bladeUp = Vector3.ProjectOnPlane(pointForward * axes[1], Vector3.forward);
+        Vector3 bladeDirection = isAxeWeapon ? Vector3.down : Vector3.up;
+        float roll = Vector3.SignedAngle(bladeUp, bladeDirection, Vector3.forward);
+        return Quaternion.AngleAxis(roll, Vector3.forward) * pointForward;
+    }
+
+    private Quaternion GetSwingRotation(float heldAngle, Vector3 fallbackAngle)
+    {
+        if (isHeldWeapon)
+        {
+            return Quaternion.AngleAxis(heldAngle, Vector3.right) * originalRotation;
+        }
+
+        return originalRotation * Quaternion.Euler(fallbackAngle);
+    }
+
+    private IEnumerator AnimateTo(Vector3 targetPosition, Quaternion targetRotation, float duration)
+    {
+        Vector3 startPosition = transform.localPosition;
+        Quaternion startRotation = transform.localRotation;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            transform.localPosition = Vector3.Lerp(startPosition, targetPosition, t);
+            transform.localRotation = Quaternion.Slerp(startRotation, targetRotation, t);
+            yield return null;
+        }
+
+        transform.localPosition = targetPosition;
+        transform.localRotation = targetRotation;
+    }
     private void CheckHitEnemies()
     {
         Vector3 center = transform.position + transform.TransformDirection(hitOffset);
@@ -123,7 +213,7 @@ private IEnumerator SwingRoutine()
 
     public void ResetPosition()
     {
-        transform.localPosition = originalPosition;
+        transform.localPosition = IdlePosition;
         transform.localRotation = originalRotation;
     }
 

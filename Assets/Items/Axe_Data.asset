@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Axe_Data
   m_EditorClassIdentifier: 
   itemName: Axe_01
-  icon: {fileID: 21300000, guid: 12bec37a9362afe48ab0c971e90265dc, type: 3}
+  icon: {fileID: 21300000, guid: 380c5077862616b45b9c2044dc1bc550, type: 3}
   itemType: 1
   maxStack: 1
   itemPrefab: {fileID: 6453309886974881835, guid: 8651053af2be0084e8b6858af168bd94, type: 3}

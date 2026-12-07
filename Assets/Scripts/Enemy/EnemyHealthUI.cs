@@ -7,30 +7,50 @@ public sealed class EnemyHealthUI : MonoBehaviour
     public Slider healthBar;
     public float viewDistance = 20f;
 
-    private void Start() { Show(null); }
+    private void Start()
+    {
+        if (viewCamera == null) viewCamera = Camera.main;
+        Show(null, null);
+    }
 
     private void Update()
     {
         if (viewCamera == null || healthBar == null) return;
         if (Time.timeScale == 0) return;
 
-        // Hiện máu của quái đang nằm trước tâm ngắm.
         var ray = viewCamera.ViewportPointToRay(new Vector3(.5f, .5f));
-        EnemyHealth enemy = null;
-        if (Physics.Raycast(ray, out RaycastHit hit, viewDistance))
-            enemy = hit.collider.GetComponentInParent<EnemyHealth>();
-        Show(enemy);
+        var hits = Physics.RaycastAll(ray, viewDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        Transform player = viewCamera.transform.root;
+
+        foreach (var hit in hits)
+        {
+            if (hit.transform == player || hit.transform.IsChildOf(player)) continue;
+
+            EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
+            NewEnemyHealth boss = hit.collider.GetComponentInParent<NewEnemyHealth>();
+            if (enemy != null || boss != null)
+            {
+                Show(enemy, boss);
+                return;
+            }
+
+            break;
+        }
+
+        Show(null, null);
     }
 
-    private void Show(EnemyHealth enemy)
+    private void Show(EnemyHealth enemy, NewEnemyHealth boss)
     {
         if (healthBar == null) return;
-        bool visible = enemy != null && enemy.currentHealth > 0;
+        float current = enemy != null ? enemy.currentHealth : boss != null ? boss.currentHealth : 0f;
+        float maximum = enemy != null ? enemy.maxHealth : boss != null ? boss.maxHealth : 0f;
+        bool visible = current > 0f;
         healthBar.gameObject.SetActive(visible);
         if (!visible) return;
 
-        // Dùng lại khung thanh máu, chỉ cập nhật giá trị.
-        healthBar.maxValue = enemy.maxHealth;
-        healthBar.value = enemy.currentHealth;
+        healthBar.maxValue = maximum;
+        healthBar.value = current;
     }
 }

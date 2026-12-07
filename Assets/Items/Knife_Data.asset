@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Knife_Data
   m_EditorClassIdentifier: 
   itemName: Knife
-  icon: {fileID: 21300000, guid: c3a4edecc4911fd4ba4ca202141401c5, type: 3}
+  icon: {fileID: 21300000, guid: 31fcf3a49c29b774cb579cc17c18ebc8, type: 3}
   itemType: 1
   maxStack: 1
   itemPrefab: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}

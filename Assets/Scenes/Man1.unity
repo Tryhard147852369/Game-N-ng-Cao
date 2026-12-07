@@ -3480,6 +3480,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 89.429
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: b26e07b874e8aff49b2ee1f07b34b68d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: b52655824af193c4aa142812f64f3320, type: 2}
+    - target: {fileID: -5754084199372789682, guid: b26e07b874e8aff49b2ee1f07b34b68d, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: -861926341370029180, guid: 11e7dc1ea258b684e9abbc314a0216bc, type: 3}
     - target: {fileID: 919132149155446097, guid: b26e07b874e8aff49b2ee1f07b34b68d, type: 3}
       propertyPath: m_Name
       value: 'Axe_01 '
@@ -3533,7 +3541,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: -9035476687761559398, guid: b26e07b874e8aff49b2ee1f07b34b68d, type: 3}
+  m_Mesh: {fileID: -861926341370029180, guid: 11e7dc1ea258b684e9abbc314a0216bc, type: 3}
 --- !u!114 &299303976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24361,6 +24369,7 @@ GameObject:
   - component: {fileID: 1142658271}
   - component: {fileID: 1142658270}
   - component: {fileID: 1142658278}
+  - component: {fileID: 6618456521345123001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -24381,7 +24390,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainCamera: {fileID: 494738276}
-  pickupDistance: 4.2
+  pickupDistance: 6
+  pickupRadius: 0.7
   pickupKey: 101
   inventoryManager: {fileID: 391105226}
 --- !u!114 &1142658271
@@ -39979,6 +39989,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 33302214691423740, guid: 99bf85d404a04ee459c668786c801529, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: 8354f705ce0cd0f488de350ceb2a6e5f, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -40147,7 +40161,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: b09d81ca300cb164eaafdabb28ebad28, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 8354f705ce0cd0f488de350ceb2a6e5f, type: 3}
 --- !u!1 &1885766502
 GameObject:
   m_ObjectHideFlags: 0
@@ -42741,3 +42755,21 @@ SceneRoots:
   - {fileID: 1438594039}
   - {fileID: 1833526782}
   - {fileID: 828124763}
+
+--- !u!114 &6618456521345123001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142658269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa364e31f78c4171bf482fd9a5b17b03, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  characterPrefab: {fileID: 1782702501690864755, guid: 60770bdb4dc667c45bea53db0339dc05, type: 3}
+  idleClip: {fileID: -6206981513316247533, guid: c346a9e2503cda64ba4698db6aa5e707, type: 3}
+  runClip: {fileID: 5987713911036300057, guid: 081930da5e255e348940373200bbeaca, type: 3}
+  sprintClip: {fileID: 7212731245373533189, guid: dcacd08f98af5794db5b56a6a66048e7, type: 3}
+  attackClip: {fileID: -8731992131643994696, guid: 3d7c10dfb76b352458c6ee3cf1acd54f, type: 3}
