@@ -28,7 +28,7 @@ public static void PlayHealing(Vector3 position)
 
     public static void PlayMonsterHit(Vector3 position)
     {
-        Play(ref monsterHitClip, "SFX/MonsterHitTeam", position, 0.8f);
+        Play(ref monsterHitClip, "SFX/MonsterHitCustom", position, 0.8f);
     }
 
     private static void Play(ref AudioClip clip, string resourcePath, Vector3 position, float volume)

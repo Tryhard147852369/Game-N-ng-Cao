@@ -1,7 +1,3 @@
 Kenney Interface Sounds: confirmation_001.ogg (CC0)
 Source: https://kenney.nl/assets/interface-sounds
-Used for item pickup because the provided ZapSplat file cannot be redistributed as a raw asset in the public repository.
-
-Kenney Impact Sounds: impactPunch_medium_002.ogg (CC0)
-Source: https://kenney.nl/assets/impact-sounds
-Used for monster hit.
+Used for item pickup.
