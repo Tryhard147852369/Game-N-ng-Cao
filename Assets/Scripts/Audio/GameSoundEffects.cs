@@ -11,7 +11,7 @@ private static AudioClip monsterHitClip;
 
     public static void PlayPickup(Vector3 position)
     {
-        Play(ref pickupClip, "SFX/ItemPickupTeam", position, 0.75f);
+        Play(ref pickupClip, "SFX/ItemPickupUser", position, 0.75f);
     }
 
 public static void PlaySwing(Vector3 position)
