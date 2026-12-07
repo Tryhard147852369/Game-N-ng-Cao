@@ -11,7 +11,7 @@ private static AudioClip monsterHitClip;
 
     public static void PlayPickup(Vector3 position)
     {
-        Play(ref pickupClip, "SFX/ItemPickup", position, 0.75f);
+        Play(ref pickupClip, "SFX/ItemPickupTeam", position, 0.75f);
     }
 
 public static void PlaySwing(Vector3 position)
@@ -28,7 +28,7 @@ public static void PlayHealing(Vector3 position)
 
     public static void PlayMonsterHit(Vector3 position)
     {
-        Play(ref monsterHitClip, "SFX/MonsterHit", position, 0.8f);
+        Play(ref monsterHitClip, "SFX/MonsterHitTeam", position, 0.8f);
     }
 
     private static void Play(ref AudioClip clip, string resourcePath, Vector3 position, float volume)
