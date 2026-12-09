@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -35,7 +35,19 @@ public class FoodConsumable : MonoBehaviour
 
     private Coroutine eatAudioRoutine;
 
-    private void Start()
+    private bool heldInHand;
+    private Vector3 heldLocalPosition;
+
+    private Quaternion heldLocalRotation;
+
+private void Awake()
+    {
+        heldInHand = transform.parent != null && transform.parent.name == "RightHand";
+        heldLocalPosition = transform.localPosition;
+        heldLocalRotation = transform.localRotation;
+    }
+
+private void Start()
     {
         if (drinkAnimation == null)
             drinkAnimation = GetComponent<DrinkAnimation>();
@@ -50,11 +62,17 @@ public class FoodConsumable : MonoBehaviour
             audioSource = GetComponent<AudioSource>();
     }
 
-    private void OnEnable()
+private void OnEnable()
     {
         IsEating = false;
         StopFoodEffect();
         StopEatSound();
+
+        if (heldInHand)
+        {
+            transform.localPosition = heldLocalPosition;
+            transform.localRotation = heldLocalRotation;
+        }
 
         if (drinkAnimation != null)
         {

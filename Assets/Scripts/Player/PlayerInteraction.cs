@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
 {
@@ -55,7 +55,12 @@ public class PlayerInteraction : MonoBehaviour
             if (ItemNotification.Instance != null)
                 ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + targetItem.itemData.itemName);
 
-            if (Input.GetKeyDown(pickupKey)) targetItem.Pickup(inventoryManager);
+            if (Input.GetKeyDown(pickupKey))
+            {
+                PlayerCharacterAnimation arms = GetComponent<PlayerCharacterAnimation>();
+                if (arms != null) arms.PlayPickup();
+                targetItem.Pickup(inventoryManager);
+            }
             return;
         }
 

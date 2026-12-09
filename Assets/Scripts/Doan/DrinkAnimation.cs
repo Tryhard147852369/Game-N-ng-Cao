@@ -44,21 +44,20 @@ public class DrinkAnimation : MonoBehaviour
 
     public bool isAnimating { get; private set; } = false;
 
-    private void Awake()
-    {
-        originalPosition = transform.localPosition;
-        originalRotation = transform.localRotation;
+private void Awake()
+{
+    bool heldInHand = transform.parent != null && transform.parent.name == "RightHand";
+    originalPosition = heldInHand ? Vector3.zero : transform.localPosition;
+    originalRotation = transform.localRotation;
 
-        if (waterParticles == null)
-        {
-            waterParticles = GetComponentInChildren<ParticleSystem>(true);
-        }
+    if (waterParticles == null)
+        waterParticles = GetComponentInChildren<ParticleSystem>(true);
+    if (audioSource == null)
+        audioSource = GetComponent<AudioSource>();
 
-        if (audioSource == null)
-        {
-            audioSource = GetComponent<AudioSource>();
-        }
-    }
+    if (heldInHand)
+        transform.localPosition = originalPosition;
+}
 
     private void OnEnable()
     {

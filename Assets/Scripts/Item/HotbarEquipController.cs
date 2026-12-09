@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class HotbarWeaponController : MonoBehaviour
 {
@@ -10,24 +10,31 @@ public class HotbarWeaponController : MonoBehaviour
 
     private int selectedIndex = 0; // Mặc định chọn ô phím 1 (Index 0)
 
-    private void Start()
-    {
-        SelectHotbarSlot(0);
-    }
+
 
     private void Update()
     {
-        // Lắng nghe phím 1, 2, 3
-        if (Input.GetKeyDown(KeyCode.Alpha1)) SelectHotbarSlot(0);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) SelectHotbarSlot(1);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) SelectHotbarSlot(2);
-
-        UpdateEquippedWeapon();
+        if (InventoryManager.Instance != null)
+            selectedIndex = InventoryManager.Instance.CurrentEquippedIndex;
     }
 
     public void SelectHotbarSlot(int index)
     {
         if (index < 0 || index >= hotbarSlots.Length) return;
+
+        if (InventoryManager.Instance != null)
+        {
+            InventoryManager.Instance.EquipWeaponFromHotbar(index);
+            selectedIndex = InventoryManager.Instance.CurrentEquippedIndex;
+            return;
+        }
+
+        if (selectedIndex == index)
+        {
+            HideAllWeapons();
+            selectedIndex = -1;
+            return;
+        }
 
         selectedIndex = index;
         UpdateEquippedWeapon();

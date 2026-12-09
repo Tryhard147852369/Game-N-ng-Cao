@@ -37,32 +37,35 @@ public class WeaponSwing : MonoBehaviour
     private bool canSwing = true;
     private Vector3 IdlePosition => originalPosition;
 
-    private void Awake()
-    {
-        originalPosition = transform.localPosition;
-        originalRotation = transform.localRotation;
-        originalScale = transform.localScale;
-        isHeldWeapon = transform.parent != null && transform.parent.name == "RightHand";
-        WeaponData weaponData = GetComponent<WeaponData>();
-        canSwing = weaponData != null && weaponData.damage > 0 &&
-            !gameObject.name.ToLowerInvariant().Contains("key");
-        isAxeWeapon = gameObject.name.ToLowerInvariant().Contains("axe") ||
-            (weaponData != null && weaponData.weaponName.ToLowerInvariant().Contains("axe"));
-        if (isHeldWeapon)
-        {
-            originalPosition = heldLocalPosition;
-            originalRotation = GetHeldRotation();
-            transform.localPosition = originalPosition;
-            transform.localRotation = originalRotation;
-            transform.localScale = new Vector3(originalScale.x, originalScale.y * lengthMultiplier, originalScale.z);
-        }
-    }
+private void Awake()
+{
+    originalPosition = transform.localPosition;
+    originalRotation = transform.localRotation;
+    originalScale = transform.localScale;
+    isHeldWeapon = transform.parent != null && transform.parent.name == "RightHand";
 
-    private void OnEnable()
+    WeaponData weaponData = GetComponent<WeaponData>();
+    canSwing = weaponData != null && weaponData.damage > 0 &&
+        !gameObject.name.ToLowerInvariant().Contains("key");
+    isAxeWeapon = gameObject.name.ToLowerInvariant().Contains("axe") ||
+        (weaponData != null && weaponData.weaponName.ToLowerInvariant().Contains("axe"));
+
+    if (isHeldWeapon && canSwing)
     {
-        ResetPosition();
-        IsAttacking = false;
+        originalPosition = Vector3.zero;
+        // Keep each weapon's Inspector-authored local rotation.
+        transform.localPosition = originalPosition;
+        transform.localRotation = originalRotation;
+        transform.localScale = new Vector3(originalScale.x, originalScale.y * lengthMultiplier, originalScale.z);
     }
+}
+
+private void OnEnable()
+{
+    if (!canSwing) return;
+    ResetPosition();
+    IsAttacking = false;
+}
 
     private void Update()
     {
@@ -176,6 +179,7 @@ IsAttacking = true;
         Collider[] hitColliders = Physics.OverlapSphere(center, hitRange, ~0, QueryTriggerInteraction.Collide);
 
         HashSet<GameObject> hitEnemies = new HashSet<GameObject>();
+        bool hitAnyEnemy = false;
 
         foreach (Collider col in hitColliders)
         {
@@ -190,6 +194,7 @@ IsAttacking = true;
                 hitEnemies.Add(enemyHealth.gameObject);
                 if (enemyHealth.TryApplyDamage(damage))
                 {
+                    hitAnyEnemy = true;
                     ShowHitEffect(col, center);
                 }
                 continue;
@@ -204,10 +209,17 @@ IsAttacking = true;
                 hitEnemies.Add(newEnemyHealth.gameObject);
                 if (newEnemyHealth.TryApplyDamage(damage))
                 {
+                    hitAnyEnemy = true;
                     ShowHitEffect(col, center);
                 }
                 continue;
             }
+        }
+
+        if (hitAnyEnemy)
+        {
+            WeaponData weaponData = GetComponent<WeaponData>();
+            if (weaponData != null) weaponData.UseDurability();
         }
     }
 
@@ -219,11 +231,12 @@ IsAttacking = true;
     }
 
 
-    public void ResetPosition()
-    {
-        transform.localPosition = IdlePosition;
-        transform.localRotation = originalRotation;
-    }
+public void ResetPosition()
+{
+    if (!canSwing) return;
+    transform.localPosition = IdlePosition;
+    transform.localRotation = originalRotation;
+}
 
     private void OnDrawGizmosSelected()
     {

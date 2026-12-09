@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class KeyDoorOpener : MonoBehaviour
 {
@@ -16,6 +16,8 @@ public class KeyDoorOpener : MonoBehaviour
             TryUnlockDoor();
         }
     }
+
+
 
     private void TryUnlockDoor()
     {

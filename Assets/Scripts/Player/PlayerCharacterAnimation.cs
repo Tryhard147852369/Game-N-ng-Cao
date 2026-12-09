@@ -8,13 +8,23 @@ public class PlayerCharacterAnimation : MonoBehaviour
     public AnimationClip idleClip;
     public AnimationClip runClip;
     public AnimationClip sprintClip;
+    public AnimationClip jumpClip;
+    public AnimationClip runningJumpClip;
+    public AnimationClip fallingClip;
+    public AnimationClip pickupClip;
+
     public AnimationClip attackClip;
     public AnimationClip flashlightAttackClip;
     public AnimationClip flashlightHoldClip;
 
     private Transform rightUpperArm;
     private Transform rightLowerArm;
+    private Transform leftUpperArm;
+    private Transform leftLowerArm;
+
     private Transform rightHand;
+    private Transform leftHand;
+
     private float unlockTime;
     private const float unlockDuration = 1.25f;
 
@@ -28,30 +38,14 @@ public class PlayerCharacterAnimation : MonoBehaviour
     private Renderer[] renderers;
     private AnimationClip currentClip;
     private float attackTime;
-    private Transform weaponAnchor;
-    private Transform firstPersonWeaponParent;
-    private Vector3 firstPersonWeaponPosition;
-    private Quaternion firstPersonWeaponRotation;
-    private Vector3 firstPersonWeaponScale;
     private Transform handBone;
-    
-    private Vector3 attachedWeaponPosition;
-    private Quaternion attachedWeaponRotation;
-    private Vector3 attachedWeaponScale;
-    
-    private bool weaponPoseIsThirdPerson;
-private bool hasSavedWeaponPose;
-private Transform attachedWeapon;
-    private bool thirdPerson;
+private Transform weaponAnchor;
     private Transform viewCamera;
 
 private void Awake()
 {
-    // Hide the old scene model, but keep the weapon attached to the camera.
-    var camera = GetComponentInChildren<Camera>();
-    foreach (var item in GetComponentsInChildren<Renderer>(true))
-        if (camera == null || (item.transform != camera.transform && !item.transform.IsChildOf(camera.transform)))
-            item.enabled = false;
+    var oldBody = transform.Find("Cylinder");
+    if (oldBody != null) oldBody.gameObject.SetActive(false);
 
     if (characterPrefab == null) return;
 
@@ -68,14 +62,9 @@ private void Awake()
     renderers = character.GetComponentsInChildren<Renderer>(true);
 
     var inventory = FindObjectOfType<InventoryManager>();
-    if (inventory != null && inventory.rightHand != null)
-    {
-        weaponAnchor = inventory.rightHand;
-        firstPersonWeaponParent = weaponAnchor.parent;
-        firstPersonWeaponPosition = weaponAnchor.localPosition;
-        firstPersonWeaponRotation = weaponAnchor.localRotation;
-        firstPersonWeaponScale = weaponAnchor.localScale;
-    }
+    if (inventory == null || inventory.rightHand == null) return;
+
+    weaponAnchor = inventory.rightHand;
 }
 
 private void Start()
@@ -93,16 +82,30 @@ private void Start()
         Play(idleClip);
     }
 
-private void Update()
+private float jumpTime;
+    private float pickupTime;
+
+    private void Update()
     {
         if (animationController == null) return;
         UpdateHandWeapon();
+
+        bool moving = Mathf.Abs(Input.GetAxisRaw("Horizontal")) +
+                      Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.01f;
+        CharacterController controller = GetComponent<CharacterController>();
+        bool grounded = controller == null || controller.isGrounded;
 
         if (Input.GetMouseButtonDown(0) && GetHeldWeaponData() != null &&
             Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0f && attackClip != null)
         {
             attackTime = attackClip.length;
             Play(attackClip);
+            return;
+        }
+
+        if (pickupTime > 0f)
+        {
+            pickupTime -= Time.deltaTime;
             return;
         }
 
@@ -118,8 +121,29 @@ private void Update()
             return;
         }
 
-        bool moving = Mathf.Abs(Input.GetAxisRaw("Horizontal")) +
-                      Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.01f;
+        if (Input.GetButtonDown("Jump") && grounded)
+        {
+            AnimationClip jump = moving && runningJumpClip != null ? runningJumpClip : jumpClip;
+            if (jump != null)
+            {
+                jumpTime = jump.length;
+                Play(jump);
+                return;
+            }
+        }
+
+        if (jumpTime > 0f)
+        {
+            jumpTime -= Time.deltaTime;
+            return;
+        }
+
+        if (!grounded && fallingClip != null)
+        {
+            if (currentClip != fallingClip) Play(fallingClip);
+            return;
+        }
+
         var nextClip = moving
             ? (Input.GetKey(KeyCode.LeftShift) && sprintClip != null ? sprintClip : runClip)
             : idleClip;
@@ -136,29 +160,7 @@ private void Update()
         animator.Play("Base Layer.Idle", 0, 0f);
     }
 
-public void SetView(bool isThirdPerson, Transform camera)
-    {
-        viewCamera = camera;
-        thirdPerson = isThirdPerson;
 
-
-        if (animator != null)
-        {
-            animator.transform.localScale = Vector3.one * (isThirdPerson ? 1.8f : 1.0f);
-            float modelHeight = isThirdPerson ? -1.8f : -1.35f;
-            animator.transform.localPosition = Vector3.up * modelHeight +
-                (isThirdPerson ? Vector3.zero : Vector3.forward * 1.4f);
-        }
-
-        if (renderers != null)
-        {
-            foreach (var item in renderers)
-                item.enabled = isThirdPerson || IsFirstPersonArmPart(item.gameObject.name);
-        }
-
-        handBone = FindWeaponHand();
-        if (weaponAnchor != null) UpdateHandWeapon(true);
-    }
 
     private Transform FindWeaponHand()
     {
@@ -172,75 +174,33 @@ public void SetView(bool isThirdPerson, Transform camera)
     }
 
 private void UpdateHandWeapon(bool force = false)
-    {
-        if (weaponAnchor == null) return;
-        if (handBone == null) handBone = FindWeaponHand();
-        if (handBone == null) return;
+{
+    if (weaponAnchor == null) return;
+    if (handBone == null) handBone = FindWeaponHand();
+    if (handBone == null) return;
 
-        Transform held = null;
-        foreach (Transform item in weaponAnchor)
-            if (item.gameObject.activeSelf) { held = item; break; }
+    if (weaponAnchor.parent == handBone && !force) return;
 
-        bool newWeapon = held != attachedWeapon || weaponPoseIsThirdPerson != thirdPerson;
-        if (newWeapon)
-        {
-            RestoreAttachedWeaponPose();
-            attachedWeapon = held;
-            if (held != null) SaveWeaponPose(held, thirdPerson);
-        }
+    weaponAnchor.SetParent(handBone, false);
+    weaponAnchor.localPosition = Vector3.zero;
+    Quaternion aimRotation = viewCamera != null ? viewCamera.rotation : transform.rotation;
+    weaponAnchor.localRotation = Quaternion.Inverse(handBone.rotation) * aimRotation;
+    weaponAnchor.localScale = Vector3.one /
+        Mathf.Max(0.01f, animator.transform.lossyScale.x);
+}
 
-        if (weaponAnchor.parent != handBone || force || newWeapon)
-        {
-            weaponAnchor.SetParent(handBone, false);
-            weaponAnchor.localPosition = Vector3.zero;
-            Quaternion aimRotation = viewCamera != null ? viewCamera.rotation : transform.rotation;
-            weaponAnchor.localRotation = Quaternion.Inverse(handBone.rotation) * aimRotation;
-            weaponAnchor.localScale = Vector3.one /
-                Mathf.Max(0.01f, animator.transform.lossyScale.x);
-        }
-
-        if (held == null) return;
-
-        WeaponSwing swing = held.GetComponent<WeaponSwing>();
-        if (swing != null && swing.IsAttacking) return;
-
-        if (swing != null && held.name.IndexOf("Key", System.StringComparison.OrdinalIgnoreCase) < 0)
-        {
-            swing.ResetPosition();
-            held.localPosition = Vector3.zero;
-            held.localScale = attachedWeaponScale;
-            return;
-        }
-
-        held.localPosition = Vector3.zero;
-        held.localRotation = attachedWeaponRotation;
-        held.localScale = attachedWeaponScale;
-
-        if (held.name.IndexOf("Flashlight", System.StringComparison.OrdinalIgnoreCase) >= 0)
-            held.localRotation = Quaternion.identity;
-        else if (held.name.IndexOf("Key", System.StringComparison.OrdinalIgnoreCase) >= 0)
-            held.localRotation = Quaternion.Euler(0f, 180f, 0f);
-    }
-
-private void SaveWeaponPose(Transform held, bool isThirdPerson)
-    {
-        attachedWeaponPosition = held.localPosition;
-        attachedWeaponRotation = held.localRotation;
-        attachedWeaponScale = held.localScale;
-        weaponPoseIsThirdPerson = isThirdPerson;
-        hasSavedWeaponPose = true;
-    }
+public void RefreshHeldItem()
+{
+    UpdateHandWeapon(true);
+}
 
 
-private void RestoreAttachedWeaponPose()
-    {
-        if (!hasSavedWeaponPose || attachedWeapon == null) return;
-        attachedWeapon.localPosition = attachedWeaponPosition;
-        attachedWeapon.localRotation = attachedWeaponRotation;
-        attachedWeapon.localScale = attachedWeaponScale;
-        hasSavedWeaponPose = false;
-        weaponPoseIsThirdPerson = false;
-    }
+
+
+
+
+
+
 
     private bool IsHeadPart(string name)
     {
@@ -251,10 +211,10 @@ private void RestoreAttachedWeaponPose()
     }
 
 private bool IsFirstPersonArmPart(string name)
-    {
-        name = name.ToLowerInvariant();
-        return name.Contains("hand") || name.Contains("glove");
-    }
+{
+    name = name.ToLowerInvariant();
+    return name.Contains("hand") || name.Contains("glove");
+}
 
 
 
@@ -298,24 +258,23 @@ private WeaponData GetHeldWeaponData()
 
 
 private void LateUpdate()
+{
+    if (unlockTime > 0f && animator != null)
     {
-        if (unlockTime > 0f && animator != null)
-        {
-            float progress = 1f - unlockTime / unlockDuration;
-            float reach = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
-            if (rightUpperArm != null)
-                rightUpperArm.localRotation *= Quaternion.Euler(-45f * reach, 0f, -35f * reach);
-            if (rightLowerArm != null)
-                rightLowerArm.localRotation *= Quaternion.Euler(65f * reach, 0f, 0f);
-            if (rightHand != null)
-                rightHand.localRotation *= Quaternion.Euler(0f, 0f, 45f * reach);
-            unlockTime = Mathf.Max(0f, unlockTime - Time.deltaTime);
-        }
-        if (weaponAnchor != null && handBone != null && viewCamera != null)
-            weaponAnchor.rotation = viewCamera.rotation;
+        float progress = 1f - unlockTime / unlockDuration;
+        float reach = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
+        if (rightUpperArm != null)
+            rightUpperArm.localRotation *= Quaternion.Euler(-45f * reach, 0f, -35f * reach);
+        if (rightLowerArm != null)
+            rightLowerArm.localRotation *= Quaternion.Euler(65f * reach, 0f, 0f);
+        if (rightHand != null)
+            rightHand.localRotation *= Quaternion.Euler(0f, 0f, 45f * reach);
+        unlockTime = Mathf.Max(0f, unlockTime - Time.deltaTime);
+    }
 
-
-        if (!hasFlashlightPose || !IsItemHeld("Flashlight")) return;
+    bool flashlightHeld = hasFlashlightPose && IsItemHeld("Flashlight");
+    if (flashlightHeld && animator != null && animator.isHuman)
+    {
         if (rightUpperArm == null)
             rightUpperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
         if (rightLowerArm == null)
@@ -326,14 +285,27 @@ private void LateUpdate()
         rightUpperArm.localRotation = flashlightUpperArmRotation;
         rightLowerArm.localRotation = flashlightLowerArmRotation;
         rightHand.localRotation = flashlightHandRotation;
-        if (attachedWeapon == null || viewCamera == null) return;
-
-        var light = attachedWeapon.GetComponentInChildren<Light>(true);
-        if (light == null) return;
-
-        Quaternion lightOffset = Quaternion.Inverse(attachedWeapon.rotation) * light.transform.rotation;
-        attachedWeapon.rotation = viewCamera.rotation * Quaternion.Inverse(lightOffset);
     }
+
+    CharacterController controller = GetComponent<CharacterController>();
+    bool moving = Mathf.Abs(Input.GetAxisRaw("Horizontal")) +
+                  Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.01f;
+    if (unlockTime > 0f || pickupTime > 0f || attackTime > 0f || jumpTime > 0f ||
+        (controller != null && !controller.isGrounded) ||
+        animator == null || !animator.isHuman || viewCamera == null)
+        return;
+
+    float cadence = Input.GetKey(KeyCode.LeftShift) ? 9f : 6f;
+    float bob = moving ? Mathf.Sin(Time.time * cadence) * 0.025f : Mathf.Sin(Time.time * 2f) * 0.006f;
+    float sway = moving ? Mathf.Sin(Time.time * cadence * 0.5f) * 0.018f : 0f;
+
+    if (leftHand == null) leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+    if (rightHand == null) rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+    PoseFirstPersonHand(leftHand, 0.22f + sway, 0.16f + bob, 0.48f);
+
+    if (!flashlightHeld)
+        PoseFirstPersonHand(rightHand, 0.78f - sway, 0.16f - bob, 0.48f);
+}
 
 
 private void CacheFlashlightPose()
@@ -346,4 +318,57 @@ private void CacheFlashlightPose()
         flashlightHandRotation = animator.GetBoneTransform(HumanBodyBones.RightHand).localRotation;
         hasFlashlightPose = true;
     }
+
+
+public void SetFirstPerson(Transform camera)
+{
+    if (camera == null || animator == null) return;
+
+    viewCamera = camera;
+    animator.transform.SetParent(camera, false);
+    animator.transform.localPosition = new Vector3(0f, -1.60f, 0.65f);
+    animator.transform.localRotation = Quaternion.identity;
+    animator.transform.localScale = Vector3.one;
+
+    if (animator.isHuman)
+    {
+        rightUpperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        rightLowerArm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+        rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+        leftUpperArm = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        leftLowerArm = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+    }
+
+    if (renderers != null)
+    {
+        foreach (var item in renderers)
+            item.enabled = false;
+    }
+
+    handBone = FindWeaponHand();
+    if (weaponAnchor != null) UpdateHandWeapon(true);
+}
+
+
+
+
+
+public void PlayPickup()
+    {
+        if (pickupClip == null || animationController == null) return;
+        unlockTime = 0f;
+        attackTime = 0f;
+        jumpTime = 0f;
+        pickupTime = pickupClip.length;
+        Play(pickupClip);
+    }
+
+
+private void PoseFirstPersonHand(Transform hand, float screenX, float screenY, float depth)
+{
+    if (viewCamera == null || hand == null) return;
+    Camera camera = viewCamera.GetComponent<Camera>();
+    if (camera == null) return;
+    hand.position = camera.ViewportToWorldPoint(new Vector3(screenX, screenY, depth));
+}
 }

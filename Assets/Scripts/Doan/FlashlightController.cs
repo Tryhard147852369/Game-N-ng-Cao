@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class FlashlightController : MonoBehaviour
 {
@@ -8,14 +8,41 @@ public class FlashlightController : MonoBehaviour
 
     private bool isOn = true;
 
+public Vector3 heldLocalPosition = new Vector3(0.01f, -0.06f, 0.13f);
+    private Vector3 originalScale;
+    private Quaternion lightLocalRotation;
+    private bool heldInHand;
+
+    private void Awake()
+    {
+        if (flashlightLight == null)
+            flashlightLight = GetComponentInChildren<Light>(true);
+
+        originalScale = transform.localScale;
+        heldInHand = transform.parent != null && transform.parent.name == "RightHand";
+        if (flashlightLight != null)
+            lightLocalRotation = Quaternion.Inverse(transform.rotation) * flashlightLight.transform.rotation;
+    }
+
     private void OnEnable()
     {
-        // Mỗi khi đổi sang item Đèn Pin trên tay -> Tự động bật đèn
         isOn = true;
-        if (flashlightLight != null)
+        if (heldInHand)
         {
-            flashlightLight.enabled = true;
+            transform.localPosition = heldLocalPosition;
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = originalScale * 0.55f;
         }
+        if (flashlightLight != null)
+            flashlightLight.enabled = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!heldInHand) return;
+        Camera viewCamera = Camera.main;
+        if (viewCamera != null)
+            transform.rotation = viewCamera.transform.rotation * Quaternion.Inverse(lightLocalRotation);
     }
 
     private void Update()

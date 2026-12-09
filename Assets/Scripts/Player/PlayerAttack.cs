@@ -33,9 +33,12 @@ public class PlayerAttack : MonoBehaviour
         // 2. Kiểm tra nếu chuột đang bấm lên UI / Ô Slot -> KHÔNG cho tấn công
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
-        if (Input.GetMouseButtonDown(0) && GetActiveWeaponData() != null)
+        if (Input.GetMouseButtonDown(0))
         {
-            Attack();
+            WeaponData activeWeapon = GetActiveWeaponData();
+            WeaponSwing swing = activeWeapon != null ? activeWeapon.GetComponent<WeaponSwing>() : null;
+            if (activeWeapon != null && (swing == null || !swing.enabled))
+                Attack();
         }
     }
 

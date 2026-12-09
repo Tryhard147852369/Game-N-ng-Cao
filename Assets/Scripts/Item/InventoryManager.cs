@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random; // Sửa triệt để lỗi CS0104 xung đột Random
@@ -18,6 +18,7 @@ public class InventoryManager : MonoBehaviour
 
     public List<InventorySlotUI> slots = new List<InventorySlotUI>();
     private int currentEquippedIndex = -1;
+    public int CurrentEquippedIndex => currentEquippedIndex;
 
     // --- CÁC BIẾN QUẢN LÝ QUÁ TRÌNH ĂN / UỐNG ---
     private Coroutine activeConsumeCoroutine;
@@ -39,6 +40,7 @@ public class InventoryManager : MonoBehaviour
         RefreshSlotList();
         HideAllWeaponsInHand();
         UpdateAllSlotDurability();
+        EquipWeaponFromHotbar(0);
     }
 
     private void Update()
@@ -156,43 +158,35 @@ public class InventoryManager : MonoBehaviour
     // =========================================================================
     // 4. ĐỔI SLOT TRÊN HOTBAR (PHÍM 1, 2, 3)
     // =========================================================================
-    public void EquipWeaponFromHotbar(int hotbarIndex)
+public void EquipWeaponFromHotbar(int hotbarIndex)
+{
+    if (hotbarGrid == null) return;
+
+    if (activeConsumeCoroutine != null)
+        FinishConsumeImmediately();
+
+    InventorySlotUI[] hotbarSlots = hotbarGrid.GetComponentsInChildren<InventorySlotUI>(true);
+    if (hotbarIndex < 0 || hotbarIndex >= hotbarSlots.Length) return;
+
+    if (currentEquippedIndex == hotbarIndex)
     {
-        if (hotbarGrid == null) return;
-
-        // NẾU ĐANG ĂN/UỐNG MÀ BẤM ĐỔI SLOT -> CỘNG BUFF NGAY & TRỪ ĐỒ Ô BAN ĐẦU NGAY LẬP TỨC
-        if (activeConsumeCoroutine != null)
-        {
-            FinishConsumeImmediately();
-        }
-
-        InventorySlotUI[] hotbarSlots = hotbarGrid.GetComponentsInChildren<InventorySlotUI>(true);
-        if (hotbarIndex < 0 || hotbarIndex >= hotbarSlots.Length) return;
-
-        if (currentEquippedIndex == hotbarIndex)
-        {
-            HideAllWeaponsInHand();
-            return;
-        }
-
         HideAllWeaponsInHand();
-
-        InventorySlotUI selectedSlot = hotbarSlots[hotbarIndex];
-        if (selectedSlot != null && selectedSlot.item != null)
-        {
-            ItemData item = selectedSlot.item;
-
-            GameObject itemInHand = FindWeaponInHand(item.itemName);
-            if (itemInHand != null)
-            {
-                itemInHand.SetActive(true);
-                currentEquippedIndex = hotbarIndex;
-
-                UpdateAllSlotDurability();
-                return;
-            }
-        }
+        return;
     }
+
+    HideAllWeaponsInHand();
+
+    InventorySlotUI selectedSlot = hotbarSlots[hotbarIndex];
+    if (selectedSlot == null || selectedSlot.item == null) return;
+
+    GameObject itemInHand = FindWeaponInHand(selectedSlot.item.itemName);
+    if (itemInHand == null) return;
+
+    itemInHand.SetActive(true);
+    currentEquippedIndex = hotbarIndex;
+    UpdateAllSlotDurability();
+
+}
 
     public void RefreshSlotList()
     {

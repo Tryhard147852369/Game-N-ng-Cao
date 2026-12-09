@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2baaa643f3777f640898b98f3d28ce12, type: 3}
+  m_Name: Food_apple
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Food_apple
+  icon: {fileID: 21300000, guid: d70667d03083b114387180bd2644d26a, type: 3}
+  itemType: 0
+  maxStack: 10
+  itemPrefab: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
+  weaponInHand: {fileID: 0}
