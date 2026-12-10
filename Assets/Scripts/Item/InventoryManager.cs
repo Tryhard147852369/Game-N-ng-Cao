@@ -68,7 +68,7 @@ public class InventoryManager : MonoBehaviour
             PlayerHealth playerHealth = FindObjectOfType<PlayerHealth>();
             if (playerHealth != null)
             {
-                playerHealth.Heal(20f);
+                playerHealth.Heal(GetHealAmount(item));
                 Debug.Log($"<color=green>[CONSUME]</color> Đã sử dụng {item.itemName}!");
             }
         }
@@ -130,7 +130,7 @@ public class InventoryManager : MonoBehaviour
                 PlayerHealth playerHealth = FindObjectOfType<PlayerHealth>();
                 if (playerHealth != null)
                 {
-                    playerHealth.Heal(20f);
+                    playerHealth.Heal(GetHealAmount(activeConsumeItem));
                 }
             }
 
@@ -152,6 +152,22 @@ public class InventoryManager : MonoBehaviour
             }
 
             activeConsumeItem = null;
+        }
+    }
+
+    private float GetHealAmount(ItemData item)
+    {
+        if (item == null) return 0f;
+
+        switch (item.itemName)
+        {
+            case "MidKit_01":
+                return 100f;
+            case "Apple":
+            case "Food_apple":
+                return 50f;
+            default:
+                return 20f;
         }
     }
 

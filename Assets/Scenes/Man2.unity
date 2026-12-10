@@ -117394,7 +117394,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryPanel: {fileID: 40142235}
-  healAmount: 20
+  healAmount: 100
   eatDuration: 1
   foodParticles: {fileID: 1838621043}
   audioSource: {fileID: 1702641026}
@@ -122138,7 +122138,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryPanel: {fileID: 40142235}
-  healAmount: 10
+  healAmount: 50
   eatDuration: 2
   foodParticles: {fileID: 2136704148}
   audioSource: {fileID: 1775860923}
@@ -149058,7 +149058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryPanel: {fileID: 40142235}
-  healAmount: 10
+  healAmount: 50
   eatDuration: 2
   foodParticles: {fileID: 1680954332}
   audioSource: {fileID: 2060836561}
