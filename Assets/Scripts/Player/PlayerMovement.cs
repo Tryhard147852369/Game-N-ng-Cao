@@ -4,6 +4,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public CharacterController controller;
     public AudioSource runAudioSource;
+    public AudioSource walkAudioSource;
 
     public float speed = 12f;
     public float gravity = -19.62f;
@@ -66,23 +67,25 @@ public class PlayerMovement : MonoBehaviour
         // Áp dụng gia tốc trọng lực
         velocity.y += gravity * Time.deltaTime;
 
-        bool isRunning = move.sqrMagnitude > .01f && isGrounded
-            && Input.GetKey(KeyCode.LeftShift) && Cursor.lockState == CursorLockMode.Locked;
-        UpdateRunAudio(isRunning);
+        bool hasMovement = move.sqrMagnitude > .01f && isGrounded
+            && Cursor.lockState == CursorLockMode.Locked;
+        bool isRunning = hasMovement && Input.GetKey(KeyCode.LeftShift);
+        UpdateMovementAudio(runAudioSource, isRunning);
+        UpdateMovementAudio(walkAudioSource, hasMovement && !isRunning);
 
         // GỘP CHUYỂN ĐỘNG VÀ TRỌNG LỰC VÀO 1 LẦN MOVE DUY NHẤT
         Vector3 finalMovement = (move * GetMoveSpeed(move)) + velocity;
         controller.Move(finalMovement * Time.deltaTime);
     }
 
-    private void UpdateRunAudio(bool shouldPlay)
+    private void UpdateMovementAudio(AudioSource source, bool shouldPlay)
     {
-        if (runAudioSource == null) return;
+        if (source == null) return;
 
-        if (shouldPlay && !runAudioSource.isPlaying)
-            runAudioSource.Play();
-        else if (!shouldPlay && runAudioSource.isPlaying)
-            runAudioSource.Stop();
+        if (shouldPlay && !source.isPlaying)
+            source.Play();
+        else if (!shouldPlay && source.isPlaying)
+            source.Stop();
     }
 
     private float GetMoveSpeed(Vector3 move)
