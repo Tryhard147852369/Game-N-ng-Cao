@@ -27,6 +27,7 @@ public void Heal(float amount)
 
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         UpdateHealthUI();
+        FlashHealingEdges();
         GameSoundEffects.PlayHealing(transform.position);
 
         Debug.Log($"<color=green>[HEAL]</color> Hồi {amount} máu! Hiện tại: {Mathf.CeilToInt(currentHealth)}/{maxHealth}");
@@ -62,9 +63,19 @@ public void TakeDamage(float damage)
 
 private void FlashScreenEdges()
     {
+        GetScreenFlash().Flash();
+    }
+
+    private void FlashHealingEdges()
+    {
+        GetScreenFlash().FlashHealing();
+    }
+
+    private PlayerDamageFlash GetScreenFlash()
+    {
         PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
         if (flash == null) flash = gameObject.AddComponent<PlayerDamageFlash>();
-        flash.Flash();
+        return flash;
     }
 
 
