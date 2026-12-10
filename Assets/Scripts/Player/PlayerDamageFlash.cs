@@ -151,7 +151,7 @@ public class PlayerDamageFlash : MonoBehaviour
 
             Text mark = markObject.GetComponent<Text>();
             mark.text = "+";
-            mark.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            mark.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             mark.fontSize = 44;
             mark.fontStyle = FontStyle.Bold;
             mark.alignment = TextAnchor.MiddleCenter;
