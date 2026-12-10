@@ -179,6 +179,10 @@ private void RestoreStaminaToFull()
         if (playerStamina != null)
         {
             playerStamina.RestoreToFull();
+
+            PlayerDamageFlash flash = playerStamina.GetComponent<PlayerDamageFlash>();
+            if (flash == null) flash = playerStamina.gameObject.AddComponent<PlayerDamageFlash>();
+            flash.FlashManaRestore();
         }
 
         if (manaRestoreSound != null)

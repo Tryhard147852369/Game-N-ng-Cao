@@ -17,6 +17,14 @@ public class PlayerDamageFlash : MonoBehaviour
         new Vector2(0.92f, 0.52f), new Vector2(0.90f, 0.30f)
     };
 
+    private static readonly Vector2[] manaDropAnchors =
+    {
+        new Vector2(0.12f, 0.32f), new Vector2(0.08f, 0.56f),
+        new Vector2(0.22f, 0.84f), new Vector2(0.43f, 0.93f),
+        new Vector2(0.70f, 0.91f), new Vector2(0.90f, 0.76f),
+        new Vector2(0.93f, 0.48f), new Vector2(0.84f, 0.22f)
+    };
+
     private Image overlayImage;
     private Texture2D edgeTexture;
     private Sprite edgeSprite;
@@ -27,6 +35,11 @@ public class PlayerDamageFlash : MonoBehaviour
     private Text[] healingMarks;
     private Vector2[] healingMarkPositions;
     private float healingTimer;
+    private Image[] manaDrops;
+    private Vector2[] manaDropPositions;
+    private float manaDropTimer;
+    private Texture2D manaDropTexture;
+    private Sprite manaDropSprite;
 
     private void Awake()
     {
@@ -37,6 +50,7 @@ public class PlayerDamageFlash : MonoBehaviour
     {
         UpdateScreenEdge();
         UpdateHealingMarks();
+        UpdateManaDrops();
     }
 
     public void Flash()
@@ -54,6 +68,19 @@ public class PlayerDamageFlash : MonoBehaviour
             healingMarks[i].gameObject.SetActive(true);
             healingMarks[i].rectTransform.anchoredPosition = healingMarkPositions[i];
             healingMarks[i].color = new Color(0.02f, 0.38f, 0.08f, 1f);
+        }
+    }
+
+    public void FlashManaRestore()
+    {
+        ShowEdge(new Color(0.04f, 0.38f, 1f), healingFlashDuration, healingFlashAlpha);
+        manaDropTimer = healingFlashDuration;
+
+        for (int i = 0; i < manaDrops.Length; i++)
+        {
+            manaDrops[i].gameObject.SetActive(true);
+            manaDrops[i].rectTransform.anchoredPosition = manaDropPositions[i];
+            manaDrops[i].color = new Color(0.01f, 0.12f, 0.58f, 1f);
         }
     }
 
@@ -96,6 +123,24 @@ public class PlayerDamageFlash : MonoBehaviour
         }
     }
 
+    private void UpdateManaDrops()
+    {
+        if (manaDropTimer <= 0f) return;
+
+        manaDropTimer = Mathf.Max(0f, manaDropTimer - Time.unscaledDeltaTime);
+        float fade = Mathf.Clamp01(manaDropTimer / healingFlashDuration);
+        float rise = (1f - fade) * 30f;
+
+        for (int i = 0; i < manaDrops.Length; i++)
+        {
+            Color color = manaDrops[i].color;
+            color.a = fade;
+            manaDrops[i].color = color;
+            manaDrops[i].rectTransform.anchoredPosition = manaDropPositions[i] + Vector2.up * rise;
+            manaDrops[i].gameObject.SetActive(manaDropTimer > 0f);
+        }
+    }
+
     private void CreateOverlay()
     {
         GameObject canvasObject = new GameObject(
@@ -131,6 +176,7 @@ public class PlayerDamageFlash : MonoBehaviour
         overlayImage.color = new Color(1f, 1f, 1f, 0f);
 
         CreateHealingMarks(canvasObject.transform);
+        CreateManaDrops(canvasObject.transform);
     }
 
     private void CreateHealingMarks(Transform parent)
@@ -189,9 +235,65 @@ public class PlayerDamageFlash : MonoBehaviour
         return edgeSprite;
     }
 
+    private void CreateManaDrops(Transform parent)
+    {
+        manaDrops = new Image[manaDropAnchors.Length];
+        manaDropPositions = new Vector2[manaDropAnchors.Length];
+        manaDropSprite = CreateManaDropSprite();
+
+        for (int i = 0; i < manaDrops.Length; i++)
+        {
+            GameObject dropObject = new GameObject("Mana Drop " + i, typeof(RectTransform), typeof(Image));
+            dropObject.transform.SetParent(parent, false);
+
+            RectTransform rect = dropObject.GetComponent<RectTransform>();
+            rect.anchorMin = manaDropAnchors[i];
+            rect.anchorMax = manaDropAnchors[i];
+            rect.sizeDelta = new Vector2(24f, 34f);
+            manaDropPositions[i] = Vector2.zero;
+
+            Image drop = dropObject.GetComponent<Image>();
+            drop.sprite = manaDropSprite;
+            drop.raycastTarget = false;
+            drop.color = new Color(0.01f, 0.12f, 0.58f, 0f);
+            dropObject.SetActive(false);
+            manaDrops[i] = drop;
+        }
+    }
+
+    private Sprite CreateManaDropSprite()
+    {
+        const int size = 48;
+        manaDropTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        manaDropTexture.wrapMode = TextureWrapMode.Clamp;
+        manaDropTexture.filterMode = FilterMode.Bilinear;
+
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            float height = y / (float)(size - 1);
+            float halfWidth = height < 0.4f
+                ? 0.23f + 0.15f * Mathf.Sin(height / 0.4f * Mathf.PI * 0.5f)
+                : 0.38f * (1f - height) / 0.6f;
+
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Mathf.Abs(x / (float)(size - 1) - 0.5f);
+                float alpha = Mathf.Clamp01((halfWidth - distance) * size * 2f);
+                pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+            }
+        }
+
+        manaDropTexture.SetPixels(pixels);
+        manaDropTexture.Apply();
+        return Sprite.Create(manaDropTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
     private void OnDestroy()
     {
         if (edgeSprite != null) Destroy(edgeSprite);
         if (edgeTexture != null) Destroy(edgeTexture);
+        if (manaDropSprite != null) Destroy(manaDropSprite);
+        if (manaDropTexture != null) Destroy(manaDropTexture);
     }
 }
