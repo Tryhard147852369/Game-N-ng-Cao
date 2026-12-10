@@ -46,17 +46,13 @@ public class DrinkAnimation : MonoBehaviour
 
 private void Awake()
 {
-    bool heldInHand = transform.parent != null && transform.parent.name == "RightHand";
-    originalPosition = heldInHand ? Vector3.zero : transform.localPosition;
+    originalPosition = transform.localPosition;
     originalRotation = transform.localRotation;
 
     if (waterParticles == null)
         waterParticles = GetComponentInChildren<ParticleSystem>(true);
     if (audioSource == null)
         audioSource = GetComponent<AudioSource>();
-
-    if (heldInHand)
-        transform.localPosition = originalPosition;
 }
 
     private void OnEnable()
@@ -191,8 +187,10 @@ private IEnumerator PlayAudioCustomRangeRoutine()
         }
 
         // --- BẮT ĐẦU HOLD: BẬT TIA NƯỚC TRÀO RA & CẤP BUFF ---
+
         PlayWaterEffect();
-        onReachPeak?.Invoke();
+        
+onReachPeak?.Invoke();
 
         // 2. GIỮ NGUYÊN ĐÍT CHAI NGỬA VÀ NƯỚC TRÀO TRONG THỜI GIAN HOLD
         if (holdDuration > 0f)

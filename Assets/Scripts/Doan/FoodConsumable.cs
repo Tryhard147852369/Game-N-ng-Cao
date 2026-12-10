@@ -16,7 +16,9 @@ public class FoodConsumable : MonoBehaviour
 
     [Header("--- CẤU HÌNH ÂM THANH (AUDIO) ---")]
     public AudioSource audioSource;
-    public AudioClip eatSound;
+    
+    public AudioClip healingSound;
+public AudioClip eatSound;
 
     [Tooltip("Thời gian trễ (giây) trước khi phát âm thanh tính từ lúc bấm ăn. Để 0 nếu muốn phát ngay.")]
     public float audioStartDelay = 0f;
@@ -109,7 +111,8 @@ private void OnEnable()
         // 1. ĐĂNG KÝ TIẾN TRÌNH ĂN VỚI INVENTORYMANAGER
         if (InventoryManager.Instance != null && currentSlot != null)
         {
-            InventoryManager.Instance.StartConsumeItem(currentSlot, eatDuration, () =>
+            float consumeDuration = eatDuration + (drinkAnimation != null ? drinkAnimation.attackDuration + 0.05f : 0f);
+            InventoryManager.Instance.StartConsumeItem(currentSlot, consumeDuration, () =>
             {
                 ApplyHealOnly();
                 StopFoodEffect();
@@ -219,11 +222,16 @@ private void OnEnable()
     }
     #endregion
 
-    private void ApplyHealOnly()
+private void ApplyHealOnly()
     {
         if (playerHealth != null)
         {
             playerHealth.Heal(healAmount);
+        }
+
+        if (healingSound != null)
+        {
+            AudioSource.PlayClipAtPoint(healingSound, transform.position);
         }
     }
 
