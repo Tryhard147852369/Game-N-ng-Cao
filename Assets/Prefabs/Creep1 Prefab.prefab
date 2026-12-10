@@ -90,6 +90,7 @@ MonoBehaviour:
   chaseRangeColor: {r: 0, g: 0.7, b: 1, a: 1}
   attackRangeColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   gizmoYOffset: 0.05
+  scratchSound: {fileID: 8300000, guid: bf8ff1c2574a6a44c8f12cd99f1f60dc, type: 3}
 --- !u!95 &5362832662504944921
 Animator:
   serializedVersion: 5

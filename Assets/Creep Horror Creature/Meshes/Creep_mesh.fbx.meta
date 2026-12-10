@@ -141,6 +141,13 @@ ModelImporter:
       curves: []
       events:
       - time: 0.050632913
+        functionName: PlayScratchSound
+        data:
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.050632913
         functionName: EnableBiteHitbox
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -444,6 +451,34 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
+      - time: 0.055979572
+        functionName: PlayScratchSound
+        data:
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.30
+        functionName: PlayScratchSound
+        data:
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.55
+        functionName: PlayScratchSound
+        data:
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.8
+        functionName: PlayScratchSound
+        data:
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
       - time: 0.055979572
         functionName: EnablePunchHitbox
         data: 

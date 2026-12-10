@@ -51,6 +51,7 @@ public class EnemyFollow : MonoBehaviour
     [Header("8. Cài đặt Âm thanh (Audio)")]
     public AudioSource audioSource;
     public AudioClip roarSound;
+    public AudioClip scratchSound;
 
     [Tooltip("Thời gian trễ (giây) trước khi phát âm thanh tính từ lúc chuyển sang Roar. Để 0 nếu muốn phát ngay.")]
     public float audioStartDelay = 0f;
@@ -112,6 +113,13 @@ public class EnemyFollow : MonoBehaviour
     {
         if (biteHitbox != null) biteHitbox.DisableHitbox();
     }
+
+    public void PlayScratchSound()
+    {
+        if (scratchSound != null && !isDead)
+            AudioSource.PlayClipAtPoint(scratchSound, transform.position, 1f);
+    }
+
 
     public void PlayRoarSound()
     {
