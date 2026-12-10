@@ -3,6 +3,7 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     public CharacterController controller;
+    public AudioSource runAudioSource;
 
     public float speed = 12f;
     public float gravity = -19.62f;
@@ -65,9 +66,23 @@ public class PlayerMovement : MonoBehaviour
         // Áp dụng gia tốc trọng lực
         velocity.y += gravity * Time.deltaTime;
 
+        bool isRunning = move.sqrMagnitude > .01f && isGrounded
+            && Input.GetKey(KeyCode.LeftShift) && Cursor.lockState == CursorLockMode.Locked;
+        UpdateRunAudio(isRunning);
+
         // GỘP CHUYỂN ĐỘNG VÀ TRỌNG LỰC VÀO 1 LẦN MOVE DUY NHẤT
         Vector3 finalMovement = (move * GetMoveSpeed(move)) + velocity;
         controller.Move(finalMovement * Time.deltaTime);
+    }
+
+    private void UpdateRunAudio(bool shouldPlay)
+    {
+        if (runAudioSource == null) return;
+
+        if (shouldPlay && !runAudioSource.isPlaying)
+            runAudioSource.Play();
+        else if (!shouldPlay && runAudioSource.isPlaying)
+            runAudioSource.Stop();
     }
 
     private float GetMoveSpeed(Vector3 move)
