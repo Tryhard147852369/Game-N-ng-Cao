@@ -54,6 +54,7 @@ public class NewEnemyHealth : MonoBehaviour
 
     private bool isDead = false;
     private bool hasTriggeredRage = false;
+    public bool IsDead => isDead;
 
     void Start()
     {

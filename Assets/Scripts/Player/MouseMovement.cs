@@ -1,7 +1,10 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class MouseMovement : MonoBehaviour
 {
+    public static bool CursorCapturedThisFrame { get; private set; }
+
     public float mouseSensitivity = 100f;
     [SerializeField] private float eyeHeight = 1.65f;
     [SerializeField] private float fieldOfView = 72f;
@@ -15,8 +18,10 @@ public class MouseMovement : MonoBehaviour
     private Transform playerCamera;
     
     private Camera viewCameraComponent;
-    
-    
+
+    private ToggleUI toggleUI;
+    private NewEnemyHealth bossHealth;
+    private bool wasPaused;
 
 private void Start()
 {
@@ -29,6 +34,8 @@ private void Start()
     }
 
     viewCameraComponent = camera;
+    toggleUI = GetComponent<ToggleUI>();
+    bossHealth = FindAnyObjectByType<NewEnemyHealth>();
     playerCamera = camera.transform;
     firstPersonPosition = transform.InverseTransformPoint(playerCamera.position);
     firstPersonPosition.y = eyeHeight;
@@ -41,14 +48,37 @@ private void Start()
 
     yaw = transform.localEulerAngles.y;
     mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
-    Cursor.lockState = CursorLockMode.Locked;
-    Cursor.visible = false;
+    LockCursor();
     ApplyView();
 }
 
 private void Update()
 {
-    if (Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0f) return;
+    CursorCapturedThisFrame = false;
+
+    if (Time.timeScale == 0f)
+    {
+        wasPaused = true;
+        return;
+    }
+
+    if (wasPaused)
+    {
+        wasPaused = false;
+        if (CanLockCursor()) LockCursor();
+    }
+
+    if (Cursor.lockState != CursorLockMode.Locked)
+    {
+        // Click gameplay to recapture the cursor if Windows or Unity released it.
+        if (Input.GetMouseButtonDown(0) && CanLockCursor()
+            && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+        {
+            LockCursor();
+            CursorCapturedThisFrame = true;
+        }
+        return;
+    }
 
     yaw += Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
     pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime, -80f, 80f);
@@ -56,6 +86,26 @@ private void Update()
 
     if (cameraPivot != null)
         cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+}
+
+private void OnApplicationFocus(bool hasFocus)
+{
+    if (hasFocus && CanLockCursor()) LockCursor();
+}
+
+private bool CanLockCursor()
+{
+    if (Time.timeScale == 0f) return false;
+    if (toggleUI != null && toggleUI.inventoryPanel != null && toggleUI.inventoryPanel.activeInHierarchy) return false;
+    if (bossHealth == null) bossHealth = FindAnyObjectByType<NewEnemyHealth>();
+    if (bossHealth != null && bossHealth.IsDead) return false;
+    return true;
+}
+
+private void LockCursor()
+{
+    Cursor.lockState = CursorLockMode.Locked;
+    Cursor.visible = false;
 }
 
 private void ApplyView()

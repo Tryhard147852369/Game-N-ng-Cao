@@ -32,6 +32,7 @@ public class PlayerAttack : MonoBehaviour
 
         // 2. Kiểm tra nếu chuột đang bấm lên UI / Ô Slot -> KHÔNG cho tấn công
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+        if (Cursor.lockState != CursorLockMode.Locked || MouseMovement.CursorCapturedThisFrame) return;
 
         if (Input.GetMouseButtonDown(0))
         {
