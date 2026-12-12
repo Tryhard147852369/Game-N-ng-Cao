@@ -71,6 +71,8 @@ private void OnEnable()
     {
         if (!canSwing) return;
         if (inventoryPanel != null && inventoryPanel.activeSelf) return;
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked ||
+            MouseMovement.CursorCapturedThisFrame) return;
 
         // Click chuột trái để chém
         if (Input.GetMouseButtonDown(0) && !IsAttacking)

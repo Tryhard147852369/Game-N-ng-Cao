@@ -96,7 +96,8 @@ private float jumpTime;
         bool grounded = controller == null || controller.isGrounded;
 
         if (Input.GetMouseButtonDown(0) && GetHeldWeaponData() != null &&
-            Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0f && attackClip != null)
+            Cursor.lockState == CursorLockMode.Locked && !MouseMovement.CursorCapturedThisFrame &&
+            Time.timeScale > 0f && attackClip != null)
         {
             attackTime = attackClip.length;
             Play(attackClip);

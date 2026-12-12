@@ -3,7 +3,8 @@ using UnityEngine.EventSystems;
 
 public class MouseMovement : MonoBehaviour
 {
-    public static bool CursorCapturedThisFrame { get; private set; }
+    private static int cursorCapturedFrame = -1;
+    public static bool CursorCapturedThisFrame => cursorCapturedFrame == Time.frameCount;
 
     public float mouseSensitivity = 100f;
     [SerializeField] private float eyeHeight = 1.65f;
@@ -54,8 +55,6 @@ private void Start()
 
 private void Update()
 {
-    CursorCapturedThisFrame = false;
-
     if (Time.timeScale == 0f)
     {
         wasPaused = true;
@@ -70,12 +69,11 @@ private void Update()
 
     if (Cursor.lockState != CursorLockMode.Locked)
     {
-        // Click gameplay to recapture the cursor if Windows or Unity released it.
+        // Reacquire the cursor; LockCursor marks this frame so combat ignores the click.
         if (Input.GetMouseButtonDown(0) && CanLockCursor()
             && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
         {
             LockCursor();
-            CursorCapturedThisFrame = true;
         }
         return;
     }
@@ -98,7 +96,9 @@ private bool CanLockCursor()
     if (Time.timeScale == 0f) return false;
     if (toggleUI != null && toggleUI.inventoryPanel != null && toggleUI.inventoryPanel.activeInHierarchy) return false;
     if (bossHealth == null) bossHealth = FindAnyObjectByType<NewEnemyHealth>();
-    if (bossHealth != null && bossHealth.IsDead) return false;
+    if (bossHealth != null && bossHealth.IsDead &&
+        bossHealth.victoryCanvasGroup != null &&
+        bossHealth.victoryCanvasGroup.gameObject.activeInHierarchy) return false;
     return true;
 }
 
@@ -106,6 +106,7 @@ private void LockCursor()
 {
     Cursor.lockState = CursorLockMode.Locked;
     Cursor.visible = false;
+    cursorCapturedFrame = Time.frameCount;
 }
 
 private void ApplyView()

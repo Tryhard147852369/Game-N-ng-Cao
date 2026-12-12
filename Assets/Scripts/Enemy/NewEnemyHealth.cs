@@ -359,11 +359,11 @@ EnemyHitEffect.Flash(gameObject);
     {
         yield return new WaitForSeconds(delayBeforeShowVictory);
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
         if (victoryCanvasGroup != null)
         {
+            // Only release the cursor when there is a victory UI for the player to use.
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             victoryCanvasGroup.gameObject.SetActive(true);
             victoryCanvasGroup.alpha = 1f;
             victoryCanvasGroup.interactable = true;
