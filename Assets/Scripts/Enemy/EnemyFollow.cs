@@ -223,7 +223,7 @@ public class EnemyFollow : MonoBehaviour
         }
 
         float distance = Vector3.Distance(transform.position, player.position);
-        if (requireLineOfSight && !hasSensedPlayer && !CanSeePlayer())
+        if (requireLineOfSight && !CanSeePlayer())
             distance = float.PositiveInfinity;
 
         if (isLockedStanding)
@@ -592,10 +592,11 @@ public class EnemyFollow : MonoBehaviour
 
     private bool CanSeePlayer()
     {
-        // Tường chặn phát hiện và đánh cận chiến ở màn 1.
+        // Tường và cửa đóng chặn tầm nhìn của quái.
         Vector3 eye = transform.position + Vector3.up * 2f;
         return Physics.Linecast(eye, player.position, out RaycastHit hit,
-            ~0, QueryTriggerInteraction.Ignore) && hit.transform.IsChildOf(player);
+            ~0, QueryTriggerInteraction.Ignore) &&
+            (hit.transform == player || hit.transform.IsChildOf(player));
     }
 
     void StopEnemy()
