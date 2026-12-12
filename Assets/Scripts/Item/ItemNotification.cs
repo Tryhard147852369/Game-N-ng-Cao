@@ -44,7 +44,7 @@ public class ItemNotification : MonoBehaviour
     {
         if (notificationText == null) return;
         notificationText.text = message;
-        hideTimer = 0.1f;
+        hideTimer = 0f; // Keep the pickup prompt visible until PlayerInteraction clears it.
     }
 
     public void ClearHint()

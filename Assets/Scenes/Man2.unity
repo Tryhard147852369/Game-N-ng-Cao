@@ -5864,6 +5864,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Food_bread_1 (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10632,35 +10636,47 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 756277183}
+    m_TransformParent: {fileID: 640334211}
     m_Modifications:
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.4999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.4999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.4999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.845856
+      value: 0.0066655683
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.70595074
+      value: 0.5266667
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.18283
+      value: -0.18332928
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.8230331
+      value: 0.18801072
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.10083989
+      value: -0.039393727
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.5571457
+      value: -0.97593373
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.045128744
+      value: -0.103215404
       objectReference: {fileID: 0}
     - target: {fileID: 3591357511431614302, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -10677,6 +10693,14 @@ PrefabInstance:
     - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_Name
       value: Food_bread_1 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6859675952098103928, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6859675952098103928, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15547,6 +15571,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (8)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -21086,6 +21114,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Axe_01 (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
       value: 82.080605
@@ -21775,6 +21807,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Axe_01 (10)
       objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
       value: 59.692413
@@ -22381,6 +22417,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -25479,6 +25519,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01 (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -26732,6 +26776,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2281465824791085765, guid: 0a05da670f749c448b0810711b942ccb, type: 3}
   m_PrefabInstance: {fileID: 472677433}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &472939922 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+  m_PrefabInstance: {fileID: 1187964794}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &473267693
 GameObject:
   m_ObjectHideFlags: 0
@@ -27668,11 +27717,29 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2001538174}
+    - targetCorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1403562571}
+    - targetCorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1490227319}
+    - targetCorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1671911164}
+    - targetCorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 825827158}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8929589423702217963, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 478025137}
+    - targetCorrespondingSourceObject: {fileID: 1659166760720322233, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 640334215}
   m_SourcePrefab: {fileID: 100100000, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
 --- !u!1 &478025136 stripped
 GameObject:
@@ -32559,6 +32626,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Food_bread_1 '
       objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -35258,6 +35329,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42718,6 +42793,36 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2281465824791085765, guid: 0a05da670f749c448b0810711b942ccb, type: 3}
   m_PrefabInstance: {fileID: 638663320}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &640334210 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1659166760720322233, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+  m_PrefabInstance: {fileID: 478025135}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &640334211 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2039387139232142339, guid: 944bff624466e4242a3377fba75ddaf3, type: 3}
+  m_PrefabInstance: {fileID: 478025135}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &640334215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640334210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82152c1f0d25978499317a402832afab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChestLootContents
+  healthOptions:
+  - {fileID: 1359821094}
+  - {fileID: 999182892}
+  weaponOptions:
+  - {fileID: 1584254334}
+  - {fileID: 472939922}
+  waterOptions:
+  - {fileID: 1023094118}
 --- !u!1 &640519079
 GameObject:
   m_ObjectHideFlags: 0
@@ -48264,6 +48369,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Key_01 (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1952653592849083589, guid: 2e4fb379704b2274093e6bc94a86cf15, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -49128,7 +49237,6 @@ Transform:
   - {fileID: 178056429774673627}
   - {fileID: 209643534}
   - {fileID: 1543926474}
-  - {fileID: 825827158}
   - {fileID: 1555553403}
   - {fileID: 594611401}
   - {fileID: 1008351507}
@@ -49147,9 +49255,7 @@ Transform:
   - {fileID: 115371748}
   - {fileID: 201955336}
   - {fileID: 330846442}
-  - {fileID: 1403562571}
   - {fileID: 772050146}
-  - {fileID: 2001538174}
   - {fileID: 66335784}
   - {fileID: 1854617102}
   - {fileID: 73156920}
@@ -51245,6 +51351,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -51928,7 +52038,7 @@ RectTransform:
   m_GameObject: {fileID: 803177459}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 0.46033335, y: 0.46033335, z: 0.46033335}
+  m_LocalScale: {x: 0.847, y: 0.847, z: 0.847}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 251781101}
@@ -52583,6 +52693,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Food_bread_1 '
       objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -52651,6 +52765,10 @@ PrefabInstance:
     - target: {fileID: 1952653592849083589, guid: 2e4fb379704b2274093e6bc94a86cf15, type: 3}
       propertyPath: m_Name
       value: 'Key_01 '
+      objectReference: {fileID: 0}
+    - target: {fileID: 1952653592849083589, guid: 2e4fb379704b2274093e6bc94a86cf15, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -53307,19 +53425,6 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 0, z: 0}
   m_TimeToStationary: 0.5
---- !u!134 &822153045
-PhysicsMaterial:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 2
-  m_DynamicFriction: 0.6
-  m_StaticFriction: 0.6
-  m_Bounciness: 0
-  m_FrictionCombine: 0
-  m_BounceCombine: 0
 --- !u!1001 &823302002
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53331,6 +53436,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (9)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -53458,23 +53567,35 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 756277183}
+    m_TransformParent: {fileID: 640334211}
     m_Modifications:
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.4999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.4999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.536964
+      value: 0.0066655288
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.10309437
+      value: 0.5266667
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.653624
+      value: 0.18333946
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalRotation.x
@@ -53482,7 +53603,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalRotation.z
@@ -53499,6 +53620,14 @@ PrefabInstance:
     - target: {fileID: 6964349669271976231, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509825837889043922, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509825837889043922, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
@@ -53752,6 +53881,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -56963,6 +57096,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01 (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -57209,6 +57346,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -58112,6 +58253,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (6)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -59582,6 +59727,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Knife_05 (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -60997,6 +61146,10 @@ PrefabInstance:
     - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_Name
       value: MidKit_01 (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -63694,6 +63847,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MidKit_01 (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -64053,6 +64210,10 @@ PrefabInstance:
     - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_Name
       value: Knife_05 (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -64903,6 +65064,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1698538248340533346, guid: e2fb5b520fe74c04b8dc8b9e37c56bbf, type: 3}
   m_PrefabInstance: {fileID: 886230536}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &999182892 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+  m_PrefabInstance: {fileID: 1486153137}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1000703414
 GameObject:
   m_ObjectHideFlags: 0
@@ -65246,6 +65412,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -65905,6 +66075,11 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.065000005, y: -0.009000001, z: 0.057000004}
   m_TimeToStationary: 0.5
+--- !u!1 &1023094118 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+  m_PrefabInstance: {fileID: 825827157}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1023483703
 GameObject:
   m_ObjectHideFlags: 0
@@ -66239,8 +66414,6 @@ Transform:
   - {fileID: 1235893470}
   - {fileID: 1049558975}
   - {fileID: 207971074}
-  - {fileID: 1490227319}
-  - {fileID: 1671911164}
   - {fileID: 1506144649}
   - {fileID: 1248543872}
   - {fileID: 300960172}
@@ -69545,6 +69718,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -74635,35 +74812,47 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1026785384}
+    m_TransformParent: {fileID: 640334211}
     m_Modifications:
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.33333346
+      objectReference: {fileID: 0}
+    - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.3333334
+      objectReference: {fileID: 0}
+    - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.33333328
+      objectReference: {fileID: 0}
+    - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 26.29245
+      value: 0.0066655483
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.4826868
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4.7874146
+      value: 6.2088173e-10
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.059726246
+      value: -0.005822453
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.5441719
+      value: 0.9754053
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.051492054
+      value: 0.07864321
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.8352595
+      value: -0.20583001
       objectReference: {fileID: 0}
     - target: {fileID: 2361073023828125206, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -74680,6 +74869,10 @@ PrefabInstance:
     - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_Name
       value: Knife_05
+      objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -82686,7 +82879,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 525685432}
-  m_Material: {fileID: 822153045}
+  m_Material: {fileID: 1753457176}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -86329,6 +86522,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -86442,6 +86639,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (7)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -86792,6 +86993,10 @@ PrefabInstance:
     - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_Name
       value: Food_bread_1 (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -87823,6 +88028,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01 (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -88397,6 +88606,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9190588765617635612, guid: ad2e0cfa2e8733c46ae66652ae0714f5, type: 3}
   m_PrefabInstance: {fileID: 393746701}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1359821094 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+  m_PrefabInstance: {fileID: 188775738}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1359878376
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88717,6 +88931,10 @@ PrefabInstance:
     - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_Name
       value: MidKit_01 (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -97613,6 +97831,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -99179,23 +99401,35 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 756277183}
+    m_TransformParent: {fileID: 640334211}
     m_Modifications:
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.690674
+      value: 0.0066655683
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.10309483
+      value: 0.5266667
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 24.206238
+      value: -0.18332928
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.14011167
+      value: 0.79920554
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalRotation.x
@@ -99203,7 +99437,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9901358
+      value: 0.6010578
       objectReference: {fileID: 0}
     - target: {fileID: 5687040742573103953, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_LocalRotation.z
@@ -99224,6 +99458,10 @@ PrefabInstance:
     - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_Name
       value: MidKit_01 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -99733,27 +99971,47 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1026785384}
+    m_TransformParent: {fileID: 640334211}
     m_Modifications:
+    - target: {fileID: 3662996446280969670, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3662996446280969670, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.33333325
+      objectReference: {fileID: 0}
+    - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.33333334
+      objectReference: {fileID: 0}
+    - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.33333325
+      objectReference: {fileID: 0}
+    - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.42874
+      value: 0.0066655483
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.14029685
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 26.486298
+      value: 6.2088173e-10
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalRotation.x
@@ -99761,7 +100019,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalRotation.z
@@ -102502,6 +102760,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01 (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -103106,6 +103368,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -104770,6 +105036,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b75b3cb7eaba7754b829ddd2b23b2f78, type: 3}
+--- !u!1 &1584254334 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+  m_PrefabInstance: {fileID: 1496759991}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1584541066 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4136781774218990, guid: b68302d21e7061f4fb52903649a610f4, type: 3}
@@ -105993,6 +106264,10 @@ PrefabInstance:
     - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_Name
       value: Axe_01 (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -108019,6 +108294,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Knife_05 (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -109970,6 +110249,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Food_bread_1 (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -110591,6 +110874,14 @@ PrefabInstance:
       propertyPath: itemData
       value: 
       objectReference: {fileID: 11400000, guid: 286cb010fb279994e871035f8ae51941, type: 2}
+    - target: {fileID: 9074206930791400011, guid: 28fd71e66e146b246859010d0d2c7be1, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9074206930791400011, guid: 28fd71e66e146b246859010d0d2c7be1, type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -117903,6 +118194,10 @@ PrefabInstance:
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
       propertyPath: m_TagString
       value: Item
       objectReference: {fileID: 0}
@@ -120333,6 +120628,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1759201490}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!134 &1753457176
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ' (Instance)'
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!1001 &1754781714
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -121558,6 +121866,14 @@ PrefabInstance:
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 174998880}
+    - target: {fileID: 8090070769002224216, guid: 2e4fb379704b2274093e6bc94a86cf15, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8090070769002224216, guid: 2e4fb379704b2274093e6bc94a86cf15, type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -125297,6 +125613,10 @@ PrefabInstance:
     - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_Name
       value: Food_bread_1 (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -140789,6 +141109,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Axe_01 (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
       value: 315.48004
@@ -141701,6 +142025,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MidKit_01 (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -141796,6 +142124,10 @@ PrefabInstance:
     - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_Name
       value: Knife_05 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -147212,6 +147544,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01 (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -147620,6 +147956,10 @@ PrefabInstance:
     - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_Name
       value: Food_bread_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -148724,6 +149064,10 @@ PrefabInstance:
     - target: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
       propertyPath: m_Layer
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1409784000034962, guid: 5457bf12f504dff458b81b32e398fc77, type: 3}
       propertyPath: m_TagString
@@ -152079,6 +152423,10 @@ PrefabInstance:
     - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
       propertyPath: m_Name
       value: WaterBottle_01 (6)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -158853,6 +159201,10 @@ PrefabInstance:
       value: Food_bread_1
       objectReference: {fileID: 0}
     - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169711853732191078, guid: 825a4def94c16ac4fb179c15ae455e44, type: 3}
       propertyPath: m_TagString
       value: Item
       objectReference: {fileID: 0}
@@ -159356,6 +159708,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Axe_01
       objectReference: {fileID: 0}
+    - target: {fileID: 5773971574765006857, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6587240281612118707, guid: c7804d99945982c498c953d2e02fcc24, type: 3}
       propertyPath: m_LocalPosition.x
       value: 102.67799
@@ -159457,6 +159813,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 5946225248843271072, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6401628716349017578, guid: 8850ad1cd9c3f6545b64d67c75c898ba, type: 3}
       propertyPath: m_IsTrigger
       value: 0
@@ -159517,6 +159877,10 @@ PrefabInstance:
     - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
       propertyPath: m_Name
       value: MidKit_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 7195225215689465045, guid: b6f51eba3cb93884b87ee1a7ecdc26d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -160067,6 +160431,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WaterBottle_01
       objectReference: {fileID: 0}
+    - target: {fileID: 8827876757735643337, guid: 36067fd9834a4fd489eeb5964c789cd4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -160193,6 +160561,10 @@ PrefabInstance:
     - target: {fileID: 1255764419649641219, guid: 28fd71e66e146b246859010d0d2c7be1, type: 3}
       propertyPath: m_Name
       value: Flashlight_02
+      objectReference: {fileID: 0}
+    - target: {fileID: 1255764419649641219, guid: 28fd71e66e146b246859010d0d2c7be1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5517091290627788331, guid: 28fd71e66e146b246859010d0d2c7be1, type: 3}
       propertyPath: m_LocalPosition.x

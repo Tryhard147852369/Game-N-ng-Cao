@@ -50,7 +50,15 @@ public class PlayerInteraction : MonoBehaviour
 
         // Cho phép nhặt đồ đang nằm trên vật cản mà không xuyên tường.
         bool sitsOnBlocker = targetItem != null && firstBlocker != null && SitsOn(targetItem, firstBlocker);
-        if (targetItem != null && (itemDistance <= blockerDistance + 0.5f || sitsOnBlocker))
+        bool chestBlocksItsLoot = false;
+        if (targetItem != null && firstBlocker != null)
+        {
+            ChestLootContents chest = targetItem.GetComponentInParent<ChestLootContents>();
+            chestBlocksItsLoot = chest != null &&
+                (firstBlocker.transform == chest.transform || firstBlocker.transform.IsChildOf(chest.transform));
+        }
+
+        if (targetItem != null && (itemDistance <= blockerDistance + 0.5f || sitsOnBlocker || chestBlocksItsLoot))
         {
             if (ItemNotification.Instance != null)
                 ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + targetItem.itemData.itemName);
