@@ -211,7 +211,7 @@ public class EnemyFollow : MonoBehaviour
         SetRandomDestination();
     }
 
-    void Update()
+void Update()
     {
         if (isDead || currentState == EnemyState.Dead)
             return;
@@ -223,6 +223,13 @@ public class EnemyFollow : MonoBehaviour
         }
 
         float distance = Vector3.Distance(transform.position, player.position);
+        Vector3 fromGuard = player.position - patrolOrigin;
+        fromGuard.y = 0f;
+
+        // Chest guards only react inside their assigned area.
+        if (keepNearSpawn && fromGuard.sqrMagnitude > detectAndChaseRadius * detectAndChaseRadius)
+            distance = float.PositiveInfinity;
+
         if (requireLineOfSight && !CanSeePlayer())
             distance = float.PositiveInfinity;
 
@@ -334,14 +341,21 @@ public class EnemyFollow : MonoBehaviour
         }
     }
 
-    void UpdateChaseDestination()
+void UpdateChaseDestination()
     {
         if (player == null || isDead || agent == null || !agent.isActiveAndEnabled) return;
 
-        if (Vector3.Distance(agent.destination, player.position) > 0.2f)
+        Vector3 destination = player.position;
+        if (keepNearSpawn)
         {
-            SafeSetDestination(player.position);
+            Vector3 offset = destination - patrolOrigin;
+            offset.y = 0f;
+            destination = patrolOrigin + Vector3.ClampMagnitude(offset, randomPatrolRadius);
+            destination.y = player.position.y;
         }
+
+        if (Vector3.Distance(agent.destination, destination) > 0.2f)
+            SafeSetDestination(destination);
     }
 
     // ================= CHUỖI SENSING (SNIFF & ROAR) =================
@@ -378,7 +392,7 @@ public class EnemyFollow : MonoBehaviour
         ChangeState(EnemyState.Chasing);
     }
 
-    IEnumerator AttackSequence()
+IEnumerator AttackSequence()
     {
         attackRunning = true;
 
@@ -401,7 +415,8 @@ public class EnemyFollow : MonoBehaviour
         {
             AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
 
-            if (!current.IsName(attackAnimation) || current.normalizedTime >= 0.95f)
+            if (!current.IsName(attackAnimation) || current.normalizedTime >= 0.95f ||
+                (requireLineOfSight && !CanSeePlayer()))
             {
                 break;
             }
@@ -576,27 +591,61 @@ public class EnemyFollow : MonoBehaviour
         }
     }
 
-    void SetRandomDestination()
+void SetRandomDestination()
     {
         if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh || isDead) return;
 
-        Vector3 randomDirection = Random.insideUnitSphere * randomPatrolRadius;
-        randomDirection += keepNearSpawn ? patrolOrigin : transform.position;
+        Vector3 patrolCenter = keepNearSpawn ? patrolOrigin : transform.position;
+        Vector3 randomDirection;
+
+        if (keepNearSpawn)
+        {
+            Vector2 offset = Random.insideUnitCircle * randomPatrolRadius;
+            randomDirection = patrolCenter + new Vector3(offset.x, 0f, offset.y);
+        }
+        else
+        {
+            randomDirection = patrolCenter + Random.insideUnitSphere * randomPatrolRadius;
+        }
 
         NavMeshHit hit;
-        if (NavMesh.SamplePosition(randomDirection, out hit, randomPatrolRadius, NavMesh.AllAreas))
-        {
+        if (!NavMesh.SamplePosition(randomDirection, out hit, randomPatrolRadius, NavMesh.AllAreas))
+            return;
+
+        Vector3 fromCenter = hit.position - patrolCenter;
+        fromCenter.y = 0f;
+        if (!keepNearSpawn || fromCenter.sqrMagnitude <= randomPatrolRadius * randomPatrolRadius)
             SafeSetDestination(hit.position);
-        }
     }
 
-    private bool CanSeePlayer()
+private bool CanSeePlayer()
     {
-        // Tường và cửa đóng chặn tầm nhìn của quái.
-        Vector3 eye = transform.position + Vector3.up * 2f;
-        return Physics.Linecast(eye, player.position, out RaycastHit hit,
-            ~0, QueryTriggerInteraction.Ignore) &&
-            (hit.transform == player || hit.transform.IsChildOf(player));
+        // Ignore this creature while checking the nearest wall or player hit.
+        Vector3 eye = transform.position + Vector3.up * 1.2f;
+        Vector3 target = player.position + Vector3.up;
+        Vector3 direction = target - eye;
+        float distance = direction.magnitude;
+        if (distance <= 0.01f) return true;
+
+        RaycastHit[] hits = Physics.RaycastAll(eye, direction / distance, distance,
+            ~0, QueryTriggerInteraction.Ignore);
+        RaycastHit nearestHit = default;
+        float nearestDistance = float.PositiveInfinity;
+
+        foreach (RaycastHit hit in hits)
+        {
+            Transform hitTransform = hit.transform;
+            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                continue;
+
+            if (hit.distance < nearestDistance)
+            {
+                nearestDistance = hit.distance;
+                nearestHit = hit;
+            }
+        }
+
+        return nearestHit.transform == player || nearestHit.transform.IsChildOf(player);
     }
 
     void StopEnemy()

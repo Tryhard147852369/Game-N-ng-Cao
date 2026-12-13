@@ -61,8 +61,7 @@ private IEnumerator OpenDoor()
         PlayerCharacterAnimation characterAnimation = keyInHand.GetComponentInParent<PlayerCharacterAnimation>();
         if (characterAnimation != null) characterAnimation.PlayUnlock();
 
-
-        // Nâng chìa vào trước mặt rồi xoay ngang để chuyển động dễ thấy.
+        // Xoay chìa xong mới trừ khỏi hotbar, trước khi cánh cửa bắt đầu mở.
         Transform key = keyInHand.transform;
         Vector3 keyPosition = key.localPosition;
         Quaternion keyRotation = key.localRotation;
@@ -73,6 +72,16 @@ private IEnumerator OpenDoor()
         yield return TurnKey(key, keyPosition, keyRotation, insertedPosition, turnedRotation, turnDuration * 0.55f);
         yield return new WaitForSeconds(0.15f);
         yield return TurnKey(key, insertedPosition, turnedRotation, keyPosition, keyRotation, turnDuration * 0.45f);
+
+        if (destroyKeyAfterUse)
+        {
+            InventoryManager inventory = InventoryManager.Instance;
+            if (inventory == null) inventory = FindObjectOfType<InventoryManager>();
+            if (inventory != null)
+                inventory.RemoveExactWeaponFromInventory(keyInHand.name);
+            else
+                keyInHand.SetActive(false);
+        }
 
         if (openSound != null) AudioSource.PlayClipAtPoint(openSound, transform.position, 0.8f);
 
@@ -93,12 +102,6 @@ private IEnumerator OpenDoor()
         transform.localRotation = openRotation;
         NavMeshObstacle obstacle = GetComponent<NavMeshObstacle>();
         if (obstacle != null) obstacle.enabled = false;
-
-        if (destroyKeyAfterUse)
-        {
-            if (InventoryManager.Instance != null) InventoryManager.Instance.RemoveWeaponFromInventory("Key_01");
-            else keyInHand.SetActive(false);
-        }
 
         isOpen = true;
         isOpening = false;

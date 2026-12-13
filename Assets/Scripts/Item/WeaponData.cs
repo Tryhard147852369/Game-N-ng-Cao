@@ -1,12 +1,12 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class WeaponData : MonoBehaviour
 {
     [Header("--- THÔNG SỐ VŨ KHÍ ---")]
     public string weaponName = "Axe_01";
     public int damage = 10;
-    public int maxDurability = 4;
-    public int currentDurability = 4;
+    public int maxDurability = 30;
+    public int currentDurability = 30;
 
     private void Awake()
     {
@@ -39,6 +39,6 @@ public class WeaponData : MonoBehaviour
     // Hàm Reset độ bền khi nhặt vật phẩm mới
     public void ResetDurability()
     {
-        currentDurability = maxDurability > 0 ? maxDurability : 4;
+        currentDurability = maxDurability > 0 ? maxDurability : 30;
     }
 }

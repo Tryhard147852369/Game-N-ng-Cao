@@ -352,11 +352,16 @@ public void EquipWeaponFromHotbar(int hotbarIndex)
         HideAllWeaponsInHand();
     }
 
-    private bool IsNameMatching(string name1, string name2)
+private bool IsNameMatching(string name1, string name2)
     {
         if (string.IsNullOrEmpty(name1) || string.IsNullOrEmpty(name2)) return false;
-        string clean1 = name1.ToLower().Replace("_data", "").Replace("data", "").Replace("_", "").Replace("01", "").Replace("05", "").Trim();
-        string clean2 = name2.ToLower().Replace("_data", "").Replace("data", "").Replace("_", "").Replace("01", "").Replace("05", "").Trim();
+
+        string raw1 = name1.ToLower().Replace("_", "").Trim();
+        string raw2 = name2.ToLower().Replace("_", "").Trim();
+        if (raw1.StartsWith("key") && raw2.StartsWith("key")) return raw1 == raw2;
+
+        string clean1 = raw1.Replace("data", "").Replace("01", "").Replace("05", "");
+        string clean2 = raw2.Replace("data", "").Replace("01", "").Replace("05", "");
         return clean1.Contains(clean2) || clean2.Contains(clean1);
     }
 
@@ -522,6 +527,22 @@ public void EquipWeaponFromHotbar(int hotbarIndex)
         }
 
         slot.ClearSlot();
+        HideAllWeaponsInHand();
+    }
+
+
+public void RemoveExactWeaponFromInventory(string weaponName)
+    {
+        RefreshSlotList();
+        foreach (var slot in slots)
+        {
+            if (slot == null || slot.item == null || slot.item.itemType != ItemType.Weapon) continue;
+            if (!string.Equals(slot.item.itemName, weaponName, System.StringComparison.OrdinalIgnoreCase)) continue;
+
+            slot.ClearSlot();
+            break;
+        }
+
         HideAllWeaponsInHand();
     }
 }
