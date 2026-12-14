@@ -221,6 +221,12 @@ void Update()
             RotateTowardsPlayer();
             return;
         }
+        if (distance <= attackRadius && !hasSensedPlayer && !sensingRunning)
+        {
+            StartCoroutine(PlaySensingSequenceThenChase());
+            return;
+        }
+
 
         // 1. TẤN CÔNG
         if (distance <= attackRadius && !sensingRunning && (!requireLineOfSight || CanSeePlayer()))
@@ -341,27 +347,23 @@ void UpdateChaseDestination()
     }
 
     // ================= CHUỖI SENSING (SNIFF & ROAR) =================
-    IEnumerator PlaySensingSequenceThenChase()
+IEnumerator PlaySensingSequenceThenChase()
     {
         sensingRunning = true;
         isLockedStanding = true;
 
         SetInvulnerable(true);
-
         ChangeState(EnemyState.Sensing);
 
-        // 1. Chờ chạy HẾT 100% hoạt ảnh Sniff
         yield return StartCoroutine(PlayAnimationAndWait(SNIFF, 1.0f));
         if (isDead) yield break;
 
-        // 2. Kích hoạt phát tiếng gầm theo các tùy chỉnh audio
-        PlayRoarSound();
-
-        // 3. Chờ chạy HẾT 100% hoạt ảnh Roar
+        // Animation Event phát tiếng đúng lúc quái mở hàm.
         yield return StartCoroutine(PlayAnimationAndWait(ROAR, 1.0f));
 
-        // 4. Ngắt âm thanh ngay khi kết thúc Roar
-        StopRoarSound();
+        // Chờ tiếng gào phát hết rồi mới lao tới.
+        while (audioSource != null && audioSource.isPlaying && !isDead)
+            yield return null;
 
         if (isDead) yield break;
 
@@ -370,7 +372,6 @@ void UpdateChaseDestination()
         sensingRunning = false;
 
         SetInvulnerable(false);
-
         ChangeState(EnemyState.Chasing);
     }
 
@@ -500,7 +501,7 @@ IEnumerator AttackSequence()
         animator.CrossFadeInFixedTime(animName, transitionDuration);
     }
 
-    IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTime = 1.0f)
+IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTime = 1.0f)
     {
         if (animator == null || !animator.gameObject.activeInHierarchy || isDead) yield break;
 
@@ -518,16 +519,23 @@ IEnumerator AttackSequence()
             if (timeout > 0.5f) break;
         }
 
+        bool roarSoundPlayed = false;
         while (animator != null && animator.isActiveAndEnabled && !isDead)
         {
             AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
             if (!state.IsName(animationName)) yield break;
+
+            // Hàm bắt đầu mở ở 0,52 giây trong clip gào dài 4,84 giây.
+            if (animationName == ROAR && !roarSoundPlayed && state.normalizedTime >= 0.52f / 4.84f)
+            {
+                PlayRoarSound();
+                roarSoundPlayed = true;
+            }
+
             if (state.normalizedTime >= targetNormalizedTime) break;
 
             if (isLockedStanding)
-            {
                 RotateTowardsPlayer();
-            }
 
             yield return null;
         }
