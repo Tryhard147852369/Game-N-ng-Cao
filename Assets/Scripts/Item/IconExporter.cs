@@ -1,47 +1,59 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.IO;
 
+// Chụp icon từ camera bằng lệnh Export PNG trong Inspector.
 public class IconExporter : MonoBehaviour
 {
     public string iconName = "Axe_Icon"; // Tên file ảnh sẽ lưu
-
-    [ContextMenu("Export PNG")] // Nút bấm nhanh trong Unity
+    [ContextMenu("Export PNG")]
     public void ExportPNG()
     {
-        Camera cam = GetComponent<Camera>();
-        if (cam == null) cam = Camera.main;
-
-        // Tạo Texture tạm thời để chụp ảnh
-        int width = 512;  // Kích thước chiều rộng (px)
-        int height = 512; // Kích thước chiều cao (px)
-
-        RenderTexture rt = new RenderTexture(width, height, 24);
-        cam.targetTexture = rt;
-        Texture2D screenShot = new Texture2D(width, height, TextureFormat.RGBA32, false);
-
-        cam.Render();
-        RenderTexture.active = rt;
-        screenShot.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-        screenShot.Apply();
-
-        // Dọn dẹp Target Texture của Camera
-        cam.targetTexture = null;
-        RenderTexture.active = null;
-        DestroyImmediate(rt);
-
-        // Chuyển thành file PNG nền trong suốt
-        byte[] bytes = screenShot.EncodeToPNG();
-        string folderPath = Application.dataPath + "/Icons";
-
-        if (!Directory.Exists(folderPath))
-            Directory.CreateDirectory(folderPath);
-
-        string filePath = folderPath + "/" + iconName + ".png";
-        File.WriteAllBytes(filePath, bytes);
-
+        Camera camera = GetComponent<Camera>();
+        if (camera == null)
+            camera = Camera.main;
+        if (camera == null)
+            return;
+        Texture2D image = CaptureIcon(camera);
+        string folder = Path.Combine(Application.dataPath, "Icons");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, Path.GetFileName(iconName) + ".png"), image.EncodeToPNG());
+        }
+        finally
+        {
+            DestroyImmediate(image);
+        }
 #if UNITY_EDITOR
-        UnityEditor.AssetDatabase.Refresh(); // Tự động reload lại folder Assets trong Unity
+        UnityEditor.AssetDatabase.Refresh();
 #endif
-        Debug.Log("Đã tạo Icon thành công tại: Assets/Icons/" + iconName + ".png");
+    }
+
+    // Trả lại target cũ để việc chụp icon không làm thay đổi camera của scene.
+    private Texture2D CaptureIcon(Camera camera)
+    {
+        RenderTexture oldTarget = camera.targetTexture, oldActive = RenderTexture.active;
+        var target = RenderTexture.GetTemporary(512, 512, 24);
+        var image = new Texture2D(512, 512, TextureFormat.RGBA32, false);
+        try
+        {
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+            image.Apply();
+            return image;
+        }
+        catch
+        {
+            DestroyImmediate(image);
+            throw;
+        }
+        finally
+        {
+            camera.targetTexture = oldTarget;
+            RenderTexture.active = oldActive;
+            RenderTexture.ReleaseTemporary(target);
+        }
     }
 }

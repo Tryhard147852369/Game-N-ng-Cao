@@ -1,15 +1,14 @@
 using UnityEngine;
-using UnityEngine.UI; // Thêm thư viện UI
+using UnityEngine.UI;
 
+// Nhận sát thương, hồi máu và khóa điều khiển khi chết.
 public class PlayerHealth : MonoBehaviour
 {
     public float maxHealth = 200f;
     public float currentHealth;
     private bool isDead;
-
     [Header("--- UI THANH MÁU ---")]
     public Slider healthSlider; // Kéo HealthBar (Slider) vào đây
-
     void Start()
     {
         currentHealth = maxHealth;
@@ -21,35 +20,32 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-public void Heal(float amount)
+    public void Heal(float amount)
     {
-        if (currentHealth >= maxHealth || amount <= 0f) return;
-
+        if (isDead || currentHealth >= maxHealth || amount <= 0f)
+            return;
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         UpdateHealthUI();
         FlashHealingEdges();
         GameSoundEffects.PlayHealing(transform.position);
-
-        Debug.Log($"<color=green>[HEAL]</color> Hồi {amount} máu! Hiện tại: {Mathf.CeilToInt(currentHealth)}/{maxHealth}");
     }
 
-public void TakeDamage(float damage)
+    public void TakeDamage(float damage)
     {
-        if (isDead || damage <= 0f) return;
-
+        if (isDead || damage <= 0f)
+            return;
         currentHealth = Mathf.Max(0f, currentHealth - damage);
         UpdateHealthUI();
         FlashScreenEdges();
-        Debug.Log("Player bị đánh! Máu còn lại: " + Mathf.CeilToInt(currentHealth));
-
-        if (currentHealth <= 0f) Die();
+        if (currentHealth <= 0f)
+            Die();
     }
 
     private void Die()
     {
-        if (isDead) return;
+        if (isDead)
+            return;
         isDead = true;
-        Debug.Log("Player đã chết!");
         StopPlayerControls();
     }
 
@@ -61,7 +57,7 @@ public void TakeDamage(float damage)
         }
     }
 
-private void FlashScreenEdges()
+    private void FlashScreenEdges()
     {
         GetScreenFlash().Flash();
     }
@@ -74,14 +70,16 @@ private void FlashScreenEdges()
     private PlayerDamageFlash GetScreenFlash()
     {
         PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
-        if (flash == null) flash = gameObject.AddComponent<PlayerDamageFlash>();
+        if (flash == null)
+            flash = gameObject.AddComponent<PlayerDamageFlash>();
         return flash;
     }
 
-
-
     private void StopPlayerControls()
     {
+        if (InventoryManager.Instance != null)
+            InventoryManager.Instance.HideAllWeaponsInHand();
+        DisableControl(GetComponent<PlayerCharacterAnimation>());
         DisableControl(GetComponent<PlayerMovement>());
         DisableControl(GetComponent<MouseMovement>());
         DisableControl(GetComponent<PlayerAttack>());
@@ -89,14 +87,14 @@ private void FlashScreenEdges()
         DisableControl(GetComponent<PlayerStamina>());
         DisableControl(GetComponent<ToggleUI>());
         DisableControl(GetComponentInChildren<HotbarWeaponController>());
-
         CharacterController controller = GetComponent<CharacterController>();
-        if (controller != null) controller.enabled = false;
+        if (controller != null)
+            controller.enabled = false;
     }
-
 
     private void DisableControl(Behaviour control)
     {
-        if (control != null) control.enabled = false;
+        if (control != null)
+            control.enabled = false;
     }
 }

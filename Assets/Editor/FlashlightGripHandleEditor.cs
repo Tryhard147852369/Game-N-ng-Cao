@@ -15,7 +15,7 @@ private void OnSceneGUI()
         ? playerAnimation.GetComponentInChildren<Animator>(true)
         : null;
     Transform hand = animator != null ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
-    var inventory = Object.FindObjectOfType<InventoryManager>();
+    var inventory = Object.FindAnyObjectByType<InventoryManager>();
     Transform anchor = inventory != null ? inventory.rightHand : null;
     if (hand == null || anchor == null) return;
 

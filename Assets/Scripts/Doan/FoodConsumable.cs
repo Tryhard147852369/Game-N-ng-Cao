@@ -2,74 +2,59 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+// Điều khiển ăn thức ăn và hồi máu sau khi hoàn tất.
 public class FoodConsumable : MonoBehaviour
 {
     [Header("--- KẾT NỐI UI KHO ĐỒ ---")]
     public GameObject inventoryPanel;
-
     [Header("--- CẤU HÌNH HỒI MÁU ---")]
     public float healAmount = 10f;
     public float eatDuration = 2.0f;
-
     [Header("--- HIỆU ỨNG VỤN THỨC ĂN (PARTICLE SYSTEM) ---")]
     public ParticleSystem foodParticles;
-
     [Header("--- CẤU HÌNH ÂM THANH (AUDIO) ---")]
     public AudioSource audioSource;
-    
     public AudioClip healingSound;
-public AudioClip eatSound;
-
+    public AudioClip eatSound;
     [Tooltip("Thời gian trễ (giây) trước khi phát âm thanh tính từ lúc bấm ăn. Để 0 nếu muốn phát ngay.")]
     public float audioStartDelay = 0f;
-
     [Tooltip("Mốc thời gian BẮT ĐẦU phát trong file audio (giây). Để 0 nếu muốn phát từ đầu.")]
     public float audioStartTime = 0f;
-
     [Tooltip("Mốc thời gian KẾT THÚC phát trong file audio (giây). Để 0 nếu muốn phát đến hết file.")]
     public float audioEndTime = 0f;
-
     [Header("--- KẾT NỐI HỆ THỐNG ---")]
     public PlayerHealth playerHealth;
     public DrinkAnimation drinkAnimation;
-
     public bool IsEating { get; private set; } = false;
 
     private Coroutine eatAudioRoutine;
-
     private bool heldInHand;
     private Vector3 heldLocalPosition;
-
     private Quaternion heldLocalRotation;
-
-private void Awake()
+    private void Awake()
     {
         heldInHand = transform.parent != null && transform.parent.name == "RightHand";
         heldLocalPosition = transform.localPosition;
         heldLocalRotation = transform.localRotation;
     }
 
-private void Start()
+    private void Start()
     {
         if (drinkAnimation == null)
             drinkAnimation = GetComponent<DrinkAnimation>();
-
         if (playerHealth == null)
-            playerHealth = FindObjectOfType<PlayerHealth>();
-
+            playerHealth = FindAnyObjectByType<PlayerHealth>();
         if (foodParticles == null)
             foodParticles = GetComponentInChildren<ParticleSystem>(true);
-
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
     }
 
-private void OnEnable()
+    private void OnEnable()
     {
         IsEating = false;
         StopFoodEffect();
         StopEatSound();
-
         if (heldInHand)
         {
             transform.localPosition = heldLocalPosition;
@@ -85,9 +70,12 @@ private void OnEnable()
 
     private void Update()
     {
-        if (inventoryPanel != null && inventoryPanel.activeSelf) return;
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
-
+        if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked)
+            return;
+        if (inventoryPanel != null && inventoryPanel.activeSelf)
+            return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
         if (Input.GetMouseButtonDown(1) && !IsEating)
         {
             EatFood();
@@ -96,75 +84,57 @@ private void OnEnable()
 
     public void EatFood()
     {
-        if (IsEating) return;
+        if (IsEating || Time.timeScale == 0f)
+            return;
+        var inventory = InventoryManager.Instance;
+        var slot = inventory != null ? inventory.GetCurrentEquippedSlot() : null;
+        if (inventory != null && (slot == null || slot.item == null))
+            return;
         IsEating = true;
-
-        // KÍCH HOẠT PHÁT ÂM THANH ĂN UỐNG
         PlayEatSound();
-
-        InventorySlotUI currentSlot = null;
-        if (InventoryManager.Instance != null)
+        if (inventory != null)
         {
-            currentSlot = InventoryManager.Instance.GetCurrentEquippedSlot();
+            float duration = eatDuration + (drinkAnimation != null ? drinkAnimation.attackDuration + 0.05f : 0f);
+            inventory.StartConsumeItem(slot, duration, ApplyAndStopEating);
         }
 
-        // 1. ĐĂNG KÝ TIẾN TRÌNH ĂN VỚI INVENTORYMANAGER
-        if (InventoryManager.Instance != null && currentSlot != null)
-        {
-            float consumeDuration = eatDuration + (drinkAnimation != null ? drinkAnimation.attackDuration + 0.05f : 0f);
-            InventoryManager.Instance.StartConsumeItem(currentSlot, consumeDuration, () =>
-            {
-                ApplyHealOnly();
-                StopFoodEffect();
-                StopEatSound();
-                IsEating = false;
-            });
-        }
-
-        // 2. CHẠY HOẠT ẢNH TRÊN TAY
-        if (drinkAnimation != null)
-        {
-            drinkAnimation.holdDuration = eatDuration;
-            drinkAnimation.PlayDrinkAnimation(
-                onReachPeak: () => { PlayFoodEffect(); },
-                onFinishAll: () =>
-                {
-                    if (InventoryManager.Instance != null)
-                    {
-                        InventoryManager.Instance.FinishConsumeImmediately();
-                    }
-                    else
-                    {
-                        ApplyHealAndConsumeLocal();
-                    }
-                }
-            );
-        }
+        if (drinkAnimation == null)
+            StartCoroutine(EatRoutineWithoutAnimation());
         else
         {
-            StartCoroutine(EatRoutineWithoutAnimation());
+            drinkAnimation.holdDuration = eatDuration;
+            drinkAnimation.PlayDrinkAnimation(PlayFoodEffect, FinishEating);
         }
+    }
+
+    private void FinishEating()
+    {
+        if (InventoryManager.Instance != null)
+            InventoryManager.Instance.FinishConsumeImmediately();
+        else
+            ApplyAndStopEating();
+    }
+
+    private void ApplyAndStopEating()
+    {
+        ApplyEffect();
+        StopFoodEffect();
+        StopEatSound();
+        IsEating = false;
     }
 
     private IEnumerator EatRoutineWithoutAnimation()
     {
         PlayFoodEffect();
         yield return new WaitForSeconds(eatDuration);
-
-        if (InventoryManager.Instance != null)
-        {
-            InventoryManager.Instance.FinishConsumeImmediately();
-        }
-        else
-        {
-            ApplyHealAndConsumeLocal();
-        }
+        FinishEating();
     }
 
-    #region AUDIO CONTROL
+#region AUDIO CONTROL
     public void PlayEatSound()
     {
-        if (eatAudioRoutine != null) StopCoroutine(eatAudioRoutine);
+        if (eatAudioRoutine != null)
+            StopCoroutine(eatAudioRoutine);
         eatAudioRoutine = StartCoroutine(PlayAudioCustomRangeRoutine());
     }
 
@@ -184,76 +154,24 @@ private void OnEnable()
 
     private IEnumerator PlayAudioCustomRangeRoutine()
     {
-        // 1. Độ trễ phát âm thanh
-        if (audioStartDelay > 0f)
-        {
-            yield return new WaitForSeconds(audioStartDelay);
-        }
-
-        if (audioSource != null && eatSound != null)
-        {
-            audioSource.clip = eatSound;
-
-            // 2. Tua đến vị trí bắt đầu mong muốn trong file
-            if (audioStartTime > 0f && audioStartTime < eatSound.length)
-            {
-                audioSource.time = audioStartTime;
-            }
-            else
-            {
-                audioSource.time = 0f;
-            }
-
-            audioSource.Play();
-
-            // 3. Tính độ dài phát và tự ngắt khi chạm mốc audioEndTime
-            float effectiveEndTime = (audioEndTime > audioStartTime && audioEndTime <= eatSound.length)
-                ? audioEndTime
-                : eatSound.length;
-
-            float playDuration = effectiveEndTime - audioSource.time;
-
-            if (playDuration > 0f)
-            {
-                yield return new WaitForSeconds(playDuration);
-                audioSource.Stop();
-            }
-        }
+        yield return GameSoundEffects.PlayRange(audioSource, eatSound, audioStartDelay, audioStartTime, audioEndTime);
     }
-    #endregion
 
-private void ApplyHealOnly()
+#endregion
+    // Có thể gọi khi model chưa được bật lần đầu (dùng đồ từ Balo).
+    public void ApplyEffect()
     {
+        if (playerHealth == null)
+            playerHealth = FindAnyObjectByType<PlayerHealth>();
         if (playerHealth != null)
-        {
             playerHealth.Heal(healAmount);
-        }
-
         if (healingSound != null)
-        {
             AudioSource.PlayClipAtPoint(healingSound, transform.position);
-        }
-    }
-
-    private void ApplyHealAndConsumeLocal()
-    {
-        ApplyHealOnly();
-        StopFoodEffect();
-        StopEatSound();
-        IsEating = false;
-
-        if (InventoryManager.Instance != null)
-        {
-            InventorySlotUI currentSlot = InventoryManager.Instance.GetCurrentEquippedSlot();
-            if (currentSlot != null)
-            {
-                currentSlot.DeductCount(1);
-            }
-        }
     }
 
     private void OnDisable()
     {
+        StopAllCoroutines();
         StopFoodEffect();
         StopEatSound();
         IsEating = false;

@@ -1,17 +1,15 @@
-﻿using UnityEngine;
+using UnityEngine;
 
+// Chỉ bật vùng sát thương trong đoạn animation ra đòn.
 public class EnemyHitbox : MonoBehaviour
 {
     [Header("1. Cài đặt Sát thương Liên tục (Continuous)")]
-    public float damage = 10f;             // Mức sát thương cho mỗi lần nhảy (tick)
+    public float damage = 10f; // Mức sát thương cho mỗi lần nhảy (tick)
     public string targetTag = "Player";
-
     [Tooltip("Khoảng thời gian (giây) giữa các lần trừ máu liên tục.")]
     public float damageInterval = 0.2f;
-
     private Collider col;
     private float lastDamageTime;
-
     void Awake()
     {
         col = GetComponent<Collider>();
@@ -30,12 +28,14 @@ public class EnemyHitbox : MonoBehaviour
     public void EnableHitbox()
     {
         lastDamageTime = -damageInterval;
-        if (col != null) col.enabled = true;
+        if (col != null)
+            col.enabled = true;
     }
 
     public void DisableHitbox()
     {
-        if (col != null) col.enabled = false;
+        if (col != null)
+            col.enabled = false;
     }
 
     private void OnTriggerEnter(Collider other)
@@ -64,7 +64,6 @@ public class EnemyHitbox : MonoBehaviour
                 {
                     lastDamageTime = Time.time;
                     playerHealth.TakeDamage(damage);
-                    Debug.Log($"<color=red>[CREEP HITBOX]</color> Trừ {damage} máu Player!");
                 }
             }
         }

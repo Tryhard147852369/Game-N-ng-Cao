@@ -1,11 +1,11 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Light))]
+// Tạo dao động nhẹ cho ánh đuốc ở menu.
 public sealed class MenuTorchLight : MonoBehaviour
 {
     private Light torch;
     private float brightness;
-
     private void Awake()
     {
         torch = GetComponent<Light>();

@@ -1,17 +1,15 @@
-﻿using UnityEngine;
+using UnityEngine;
 
+// Gây sát thương có khoảng nghỉ khi người chơi chạm hitbox boss.
 public class BossHitbox : MonoBehaviour
 {
     [Header("Cấu hình Sát thương")]
     public float damage = 30f;
     public string targetTag = "Player";
-
     [Header("Tốc độ gây sát thương liên tục")]
     [Tooltip("Khoảng thời gian (giây) giữa các lần trừ máu khi Player ở trong hoặc chạm rìa Hitbox")]
     public float damageInterval = 0.4f;
-
     private float nextDamageTime = 0f;
-
     // Reset mốc thời gian ngay khi Hitbox được bật lên theo hoạt ảnh tấn công
     private void OnEnable()
     {
@@ -49,7 +47,6 @@ public class BossHitbox : MonoBehaviour
         {
             playerHealth.TakeDamage(damage);
             nextDamageTime = Time.time + damageInterval; // Đặt mốc thời gian trừ máu tiếp theo
-            Debug.Log($"<color=green>[BOSS HITBOX]</color> Đánh trúng Player trong/rìa Hitbox! Gây {damage} sát thương.");
         }
     }
 }

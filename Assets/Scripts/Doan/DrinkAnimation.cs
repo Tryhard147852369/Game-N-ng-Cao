@@ -1,59 +1,48 @@
 using System.Collections;
 using UnityEngine;
 
+// Xoay vật phẩm lên tay, phát hiệu ứng rồi báo kết thúc sử dụng.
 public class DrinkAnimation : MonoBehaviour
 {
     [Header("--- CẤU HÌNH GÓC VÀ TỐC ĐỘ XOAY ---")]
     [Tooltip("Thời gian đít chai xoay tới điểm đích")]
     public float attackDuration = 0.2f;
-
     [Tooltip("Góc xoay dừng (chỉnh góc âm/dương để đít chai dừng đúng vị trí)")]
     public float maxFlipAngle = -120f;
-
     [Tooltip("Thời gian giữ đít chai đứng yên ngửa lên (Hold) trước khi biến mất")]
     public float holdDuration = 1.2f;
-
     [Header("--- VỊ TRÍ TÂM XOAY (ĐẦU CHAI) ---")]
     [Tooltip("Khoảng cách từ gốc chai lên nắp chai")]
     public Vector3 pivotOffset = new Vector3(0f, 0.4f, 0f);
-
     [Header("--- HIỆU ỨNG NƯỚC BẮN (PARTICLE SYSTEM) ---")]
     [Tooltip("Kéo GameObject Particle System ở dưới làm con vào đây")]
     public ParticleSystem waterParticles;
-
     [Header("--- CẤU HÌNH ÂM THANH (AUDIO) ---")]
     public AudioSource audioSource;
     public AudioClip drinkSound;
-
     [Tooltip("Thời gian trễ (giây) trước khi phát âm thanh tính từ lúc bấm uống. Để 0 nếu muốn phát ngay.")]
     public float audioStartDelay = 0f;
-
     [Tooltip("Mốc thời gian BẮT ĐẦU phát trong file audio (giây). Ví dụ: 0.5s để bỏ qua đoạn đầu.")]
     public float audioStartTime = 0f;
-
     [Tooltip("Mốc thời gian KẾT THÚC phát trong file audio (giây). Để 0 nếu muốn phát đến hết file.")]
     public float audioEndTime = 0f;
-
     [Header("--- VỊ TRÍ & BÁN KÍNH VÒNG QUÉT SÁT THƯƠNG ---")]
     public Vector3 hitOffset = new Vector3(0f, 0.3f, -0.15f);
     public float hitRange = 0.5f;
-
     private Vector3 originalPosition;
     private Quaternion originalRotation;
     private Coroutine audioRoutine;
-
     public bool isAnimating { get; private set; } = false;
 
-private void Awake()
-{
-    originalPosition = transform.localPosition;
-    originalRotation = transform.localRotation;
-
-    if (waterParticles == null)
-        waterParticles = GetComponentInChildren<ParticleSystem>(true);
-    if (audioSource == null)
-        audioSource = GetComponent<AudioSource>();
-}
+    private void Awake()
+    {
+        originalPosition = transform.localPosition;
+        originalRotation = transform.localRotation;
+        if (waterParticles == null)
+            waterParticles = GetComponentInChildren<ParticleSystem>(true);
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+    }
 
     private void OnEnable()
     {
@@ -96,10 +85,11 @@ private void Awake()
         StopDrinkSound();
     }
 
-    #region AUDIO CONTROL
+#region AUDIO CONTROL
     public void PlayDrinkSound()
     {
-        if (audioRoutine != null) StopCoroutine(audioRoutine);
+        if (audioRoutine != null)
+            StopCoroutine(audioRoutine);
         audioRoutine = StartCoroutine(PlayAudioCustomRangeRoutine());
     }
 
@@ -117,45 +107,16 @@ private void Awake()
         }
     }
 
-private IEnumerator PlayAudioCustomRangeRoutine()
+    private IEnumerator PlayAudioCustomRangeRoutine()
     {
-        if (audioStartDelay > 0f)
-        {
-            yield return new WaitForSeconds(audioStartDelay);
-        }
-
-        if (audioSource == null || drinkSound == null) yield break;
-
-        audioSource.clip = drinkSound;
-
-        float startTime = audioStartTime;
-        float endTime = audioEndTime;
-
-        // Nếu mốc cắt vượt quá độ dài clip, phát lại toàn bộ âm thanh.
-        if (audioEndTime > drinkSound.length)
-        {
-            startTime = 0f;
-            endTime = drinkSound.length;
-        }
-
-        audioSource.time = startTime > 0f && startTime < drinkSound.length
-            ? startTime
-            : 0f;
-        audioSource.Play();
-
-        float effectiveEndTime = endTime > audioSource.time && endTime <= drinkSound.length
-            ? endTime
-            : drinkSound.length;
-        float playDuration = effectiveEndTime - audioSource.time;
-
-        if (playDuration > 0f)
-        {
-            yield return new WaitForSeconds(playDuration);
-            audioSource.Stop();
-        }
+        if (drinkSound == null)
+            yield break;
+        // Clip thay mới có thể ngắn hơn mốc cắt đã lưu trong Inspector.
+        float start = audioEndTime > drinkSound.length ? 0f : audioStartTime;
+        yield return GameSoundEffects.PlayRange(audioSource, drinkSound, audioStartDelay, start, audioEndTime);
     }
-    #endregion
 
+#endregion
     public void PlayDrinkAnimation(System.Action onReachPeak, System.Action onFinishAll)
     {
         if (!isAnimating && gameObject.activeInHierarchy)
@@ -167,31 +128,23 @@ private IEnumerator PlayAudioCustomRangeRoutine()
     private IEnumerator AnimateFlip(System.Action onReachPeak, System.Action onFinishAll)
     {
         isAnimating = true;
-
         // Kích hoạt phát audio theo đoạn đã thiết lập
         PlayDrinkSound();
-
         Vector3 localPivot = originalPosition + (originalRotation * pivotOffset);
-
         // 1. Xoay đít chai ngửa lên điểm cực đại
         float elapsed = 0f;
         while (elapsed < attackDuration)
         {
             elapsed += Time.deltaTime;
             float progress = elapsed / attackDuration;
-
             float currentAngle = Mathf.Lerp(0f, maxFlipAngle, progress);
             ApplyLocalRotationAroundPivot(localPivot, currentAngle);
-
             yield return null;
         }
 
         // --- BẮT ĐẦU HOLD: BẬT TIA NƯỚC TRÀO RA & CẤP BUFF ---
-
         PlayWaterEffect();
-        
-onReachPeak?.Invoke();
-
+        onReachPeak?.Invoke();
         // 2. GIỮ NGUYÊN ĐÍT CHAI NGỬA VÀ NƯỚC TRÀO TRONG THỜI GIAN HOLD
         if (holdDuration > 0f)
         {
@@ -202,7 +155,6 @@ onReachPeak?.Invoke();
         StopWaterEffect();
         isAnimating = false;
         ResetToOriginalPosition();
-
         onFinishAll?.Invoke();
     }
 
@@ -217,11 +169,9 @@ onReachPeak?.Invoke();
     {
         Gizmos.color = Color.green;
         Vector3 center = transform.position + transform.TransformDirection(hitOffset);
-
         int segments = 30;
         float angleStep = 360f / segments;
         Vector3 prevPoint = center + transform.up * hitRange;
-
         for (int i = 1; i <= segments; i++)
         {
             float angle = i * angleStep * Mathf.Deg2Rad;

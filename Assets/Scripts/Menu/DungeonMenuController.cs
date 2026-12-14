@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+// Điều hướng menu, lưu cài đặt và nạp màn chơi.
 public sealed class DungeonMenuController : MonoBehaviour
 {
     public GameObject mainPanel, levelsPanel, settingsPanel, quitPanel, loadingPanel;
@@ -13,7 +14,6 @@ public sealed class DungeonMenuController : MonoBehaviour
     // Map mới là màn 1; hầm ngục cũ là màn 2.
     public string firstLevel = "Man1", secondLevel = "Man2";
     private bool loading;
-
     private void Start()
     {
         Time.timeScale = 1;
@@ -27,7 +27,8 @@ public sealed class DungeonMenuController : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) && !loading) Main();
+        if (Input.GetKeyDown(KeyCode.Escape) && !loading)
+            Main();
     }
 
     private void ReadSettings()
@@ -43,16 +44,48 @@ public sealed class DungeonMenuController : MonoBehaviour
     // Chỉ bật một bảng để các nút không đè lên nhau.
     private void Show(GameObject panel)
     {
-        foreach (var item in new[] { mainPanel, levelsPanel, settingsPanel, quitPanel })
+        foreach (var item in new[]
+        {
+            mainPanel,
+            levelsPanel,
+            settingsPanel,
+            quitPanel
+        }
+
+        )
             item.SetActive(item == panel);
     }
 
-    public void Main() { PlayerPrefs.Save(); Show(mainPanel); }
-    public void Levels() { Show(levelsPanel); }
-    public void Settings() { Show(settingsPanel); }
-    public void ConfirmQuit() { Show(quitPanel); }
-    public void StartGame() { BeginLoad(firstLevel); }
-    public void StartSecondLevel() { BeginLoad(secondLevel); }
+    public void Main()
+    {
+        PlayerPrefs.Save();
+        Show(mainPanel);
+    }
+
+    public void Levels()
+    {
+        Show(levelsPanel);
+    }
+
+    public void Settings()
+    {
+        Show(settingsPanel);
+    }
+
+    public void ConfirmQuit()
+    {
+        Show(quitPanel);
+    }
+
+    public void StartGame()
+    {
+        BeginLoad(firstLevel);
+    }
+
+    public void StartSecondLevel()
+    {
+        BeginLoad(secondLevel);
+    }
 
     public void ChangeVolume(float value)
     {
@@ -69,7 +102,8 @@ public sealed class DungeonMenuController : MonoBehaviour
 
     private void BeginLoad(string scene)
     {
-        if (loading || !Application.CanStreamedLevelBeLoaded(scene)) return;
+        if (loading || !Application.CanStreamedLevelBeLoaded(scene))
+            return;
         loading = true;
         PlayerPrefs.Save();
         loadingPanel.SetActive(true);

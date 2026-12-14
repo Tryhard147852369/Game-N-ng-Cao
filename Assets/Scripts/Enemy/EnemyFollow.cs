@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
+// Quái thường chuyển giữa tuần tra, phát hiện, đuổi và đánh.
 public class EnemyFollow : MonoBehaviour
 {
     public enum EnemyState
@@ -16,73 +17,56 @@ public class EnemyFollow : MonoBehaviour
     [Header("1. Phạm vi")]
     public float detectAndChaseRadius = 12f;
     public float attackRadius = 2f;
-
     [Header("2. Tốc độ di chuyển")]
     public float patrolSpeed = 2.5f;
     public float chaseSpeed = 5f;
     public float randomPatrolRadius = 20f;
     public bool requireLineOfSight, keepNearSpawn;
     private Vector3 patrolOrigin;
-
     [Header("3. Cài đặt Tấn công")]
     public float attackCooldown = 0.5f;
     public float attackBlendTime = 0.1f;
-
     [Header("3.1 Tốc độ gây Damage liên tục (Tự chỉnh trên Inspector)")]
     public float punchDamageInterval = 0.2f;
-
     [Header("4. Trạng thái")]
     public EnemyState currentState = EnemyState.Patrol;
-
     [Header("5. Hitbox Attacks")]
     public EnemyHitbox punchHitbox;
-
     [Header("6. Cài đặt khi Chết")]
     public float destroyDelay = 2.0f;
-
     [Header("7. Hiển thị Phạm vi (Gizmos)")]
     public bool showGizmosAlways = true;
     public Color chaseRangeColor = new Color(0f, 0.7f, 1f, 1f);
     public Color attackRangeColor = new Color(1f, 0.2f, 0.2f, 1f);
     public float gizmoYOffset = 0.05f;
-
     [Header("8. Cài đặt Âm thanh (Audio)")]
     public AudioSource audioSource;
     public AudioClip roarSound;
     public AudioClip scratchSound;
-
     [Tooltip("Thời gian trễ (giây) trước khi phát âm thanh tính từ lúc chuyển sang Roar. Để 0 nếu muốn phát ngay.")]
     public float audioStartDelay = 0f;
-
     [Tooltip("Mốc thời gian BẮT ĐẦU phát trong file audio (giây). Để 0 nếu muốn phát từ đầu.")]
     public float audioStartTime = 0f;
-
     [Tooltip("Mốc thời gian KẾT THÚC phát trong file audio (giây). Để 0 nếu muốn phát đến hết file.")]
     public float audioEndTime = 0f;
-
     private NavMeshAgent agent;
     private Animator animator;
     private Transform player;
     private EnemyHealth health;
-
     private float lastAttackTime;
     private bool isLockedStanding = false;
     private bool hasSensedPlayer = false;
-
     private bool sensingRunning = false;
     private bool attackRunning = false;
     private bool isDead = false;
-
     private Coroutine roarAudioRoutine;
-
     private const string WALK1 = "Creep|Walk1_Action 0";
     private const string WALK2 = "Creep|Walk2_Action";
     private const string SNIFF = "Creep|Sniff_Action";
     private const string ROAR = "Creep|Roar_Action";
     private const string PUNCH = "Creep|Punch_Action";
     private const string DEATH = "Creep|Death_Action";
-
-    #region ANIMATION EVENTS & AUDIO CONTROL
+#region ANIMATION EVENTS & AUDIO CONTROL
     public void EnablePunchHitbox()
     {
         if (punchHitbox != null && !isDead)
@@ -94,8 +78,13 @@ public class EnemyFollow : MonoBehaviour
 
     public void DisablePunchHitbox()
     {
-        if (punchHitbox != null) punchHitbox.DisableHitbox();
+        if (punchHitbox != null)
+            punchHitbox.DisableHitbox();
     }
+
+
+
+
 
     public void PlayScratchSound()
     {
@@ -103,10 +92,10 @@ public class EnemyFollow : MonoBehaviour
             AudioSource.PlayClipAtPoint(scratchSound, transform.position, 1f);
     }
 
-
     public void PlayRoarSound()
     {
-        if (roarAudioRoutine != null) StopCoroutine(roarAudioRoutine);
+        if (roarAudioRoutine != null)
+            StopCoroutine(roarAudioRoutine);
         roarAudioRoutine = StartCoroutine(PlayRoarAudioRoutine());
     }
 
@@ -126,58 +115,23 @@ public class EnemyFollow : MonoBehaviour
 
     private IEnumerator PlayRoarAudioRoutine()
     {
-        // 1. Độ trễ phát âm thanh
-        if (audioStartDelay > 0f)
-        {
-            yield return new WaitForSeconds(audioStartDelay);
-        }
-
-        if (audioSource != null && roarSound != null && !isDead)
-        {
-            audioSource.clip = roarSound;
-
-            // 2. Tua tới mốc bắt đầu trong file audio
-            if (audioStartTime > 0f && audioStartTime < roarSound.length)
-            {
-                audioSource.time = audioStartTime;
-            }
-            else
-            {
-                audioSource.time = 0f;
-            }
-
-            audioSource.Play();
-
-            // 3. Tính độ dài cần phát và dừng khi chạm mốc audioEndTime
-            float effectiveEndTime = (audioEndTime > audioStartTime && audioEndTime <= roarSound.length)
-                ? audioEndTime
-                : roarSound.length;
-
-            float playDuration = effectiveEndTime - audioSource.time;
-
-            if (playDuration > 0f)
-            {
-                yield return new WaitForSeconds(playDuration);
-                audioSource.Stop();
-            }
-        }
+        yield return GameSoundEffects.PlayRange(audioSource, roarSound, audioStartDelay, audioStartTime, audioEndTime);
     }
-    #endregion
 
+#endregion
     void Start()
     {
         patrolOrigin = transform.position;
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
-
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
-
         // Tìm EnemyHealth linh hoạt trên chính nó, con hoặc cha
         health = GetComponent<EnemyHealth>();
-        if (health == null) health = GetComponentInChildren<EnemyHealth>();
-        if (health == null) health = GetComponentInParent<EnemyHealth>();
-
+        if (health == null)
+            health = GetComponentInChildren<EnemyHealth>();
+        if (health == null)
+            health = GetComponentInParent<EnemyHealth>();
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
@@ -186,34 +140,20 @@ public class EnemyFollow : MonoBehaviour
 
         if (animator != null)
             animator.applyRootMotion = false;
-
         DisablePunchHitbox();
-
         ChangeState(EnemyState.Patrol);
         SetRandomDestination();
     }
 
-void Update()
+    private void Update()
     {
-        if (isDead || currentState == EnemyState.Dead)
+        if (isDead || Time.timeScale == 0f)
             return;
-
         if (player == null || !player.gameObject.activeInHierarchy)
         {
             StopEnemy();
             return;
         }
-
-        float distance = Vector3.Distance(transform.position, player.position);
-        Vector3 fromGuard = player.position - patrolOrigin;
-        fromGuard.y = 0f;
-
-        // Chest guards only react inside their assigned area.
-        if (keepNearSpawn && fromGuard.sqrMagnitude > detectAndChaseRadius * detectAndChaseRadius)
-            distance = float.PositiveInfinity;
-
-        if (requireLineOfSight && !CanSeePlayer())
-            distance = float.PositiveInfinity;
 
         if (isLockedStanding)
         {
@@ -221,64 +161,70 @@ void Update()
             RotateTowardsPlayer();
             return;
         }
+
+        float distance = GetVisiblePlayerDistance();
+        // Luôn phát hiện và gầm trước lần đánh đầu, kể cả khi người chơi đứng sát.
         if (distance <= attackRadius && !hasSensedPlayer && !sensingRunning)
         {
             StartCoroutine(PlaySensingSequenceThenChase());
             return;
         }
+        if (distance <= attackRadius && !sensingRunning)
+            TryAttack();
+        else if (distance <= detectAndChaseRadius && !attackRunning)
+            TryChase();
+        else if (!attackRunning && !sensingRunning)
+            ReturnToPatrol();
+    }
 
+    // Ngoài khu canh gác hoặc bị tường che thì coi như mất dấu.
+    private float GetVisiblePlayerDistance()
+    {
+        Vector3 offset = player.position - patrolOrigin;
+        offset.y = 0f;
+        if (keepNearSpawn && offset.sqrMagnitude > detectAndChaseRadius * detectAndChaseRadius)
+            return float.PositiveInfinity;
+        if (requireLineOfSight && !CanSeePlayer())
+            return float.PositiveInfinity;
+        return Vector3.Distance(transform.position, player.position);
+    }
 
-        // 1. TẤN CÔNG
-        if (distance <= attackRadius && !sensingRunning && (!requireLineOfSight || CanSeePlayer()))
+    private void TryAttack()
+    {
+        if (currentState != EnemyState.Attacking)
+            ChangeState(EnemyState.Attacking);
+        ForceFreezeAgent();
+        RotateTowardsPlayer();
+        if (!attackRunning && Time.time >= lastAttackTime + attackCooldown)
+            StartCoroutine(AttackSequence());
+    }
+
+    private void TryChase()
+    {
+        if (!hasSensedPlayer && !sensingRunning)
         {
-            if (currentState != EnemyState.Attacking)
-            {
-                ChangeState(EnemyState.Attacking);
-            }
-
-            ForceFreezeAgent();
-            RotateTowardsPlayer();
-
-            if (!attackRunning && Time.time >= lastAttackTime + attackCooldown)
-            {
-                StartCoroutine(AttackSequence());
-            }
+            StartCoroutine(PlaySensingSequenceThenChase());
             return;
         }
 
-        // 2. PHÁT HIỆN & TRUY ĐUỔI
-        if (distance <= detectAndChaseRadius && !attackRunning)
-        {
-            if (!hasSensedPlayer && !sensingRunning)
-            {
-                StartCoroutine(PlaySensingSequenceThenChase());
-                return;
-            }
-
-            if (!sensingRunning)
-            {
-                if (currentState != EnemyState.Chasing)
-                {
-                    ChangeState(EnemyState.Chasing);
-                }
-                UpdateChaseDestination();
-            }
+        if (sensingRunning)
             return;
-        }
+        if (currentState != EnemyState.Chasing)
+            ChangeState(EnemyState.Chasing);
+        UpdateChaseDestination();
+    }
 
-        // 3. MẤT DẤU -> QUAY LẠI TUẦN TRA
-        if (distance > detectAndChaseRadius && !attackRunning && !sensingRunning && !isDead)
+    private void ReturnToPatrol()
+    {
+        if (currentState != EnemyState.Patrol)
         {
-            if (currentState != EnemyState.Patrol)
-            {
-                hasSensedPlayer = false;
-                SetInvulnerable(false);
-                ChangeState(EnemyState.Patrol);
-                SetRandomDestination();
-            }
-
-            ExecutePatrol();
+            hasSensedPlayer = false;
+            SetInvulnerable(false);
+            ChangeState(EnemyState.Patrol);
+            SetRandomDestination();
         }
+
+        ExecutePatrol();
     }
 
     private void SetInvulnerable(bool state)
@@ -289,9 +235,10 @@ void Update()
         }
 
         NewEnemyHealth newHealth = GetComponent<NewEnemyHealth>();
-        if (newHealth == null) newHealth = GetComponentInChildren<NewEnemyHealth>();
-        if (newHealth == null) newHealth = GetComponentInParent<NewEnemyHealth>();
-
+        if (newHealth == null)
+            newHealth = GetComponentInChildren<NewEnemyHealth>();
+        if (newHealth == null)
+            newHealth = GetComponentInParent<NewEnemyHealth>();
         if (newHealth != null)
         {
             newHealth.isInvulnerable = state;
@@ -300,39 +247,37 @@ void Update()
 
     void ChangeState(EnemyState newState)
     {
-        if (isDead || currentState == EnemyState.Dead) return;
-
+        if (isDead || currentState == EnemyState.Dead)
+            return;
         currentState = newState;
-
         switch (currentState)
         {
             case EnemyState.Patrol:
                 UnfreezeAgent();
-                if (agent != null) agent.speed = patrolSpeed;
+                if (agent != null)
+                    agent.speed = patrolSpeed;
                 PlayAnimationOnce(WALK1, 0.2f);
                 break;
-
             case EnemyState.Chasing:
                 isLockedStanding = false;
                 UnfreezeAgent();
-                if (agent != null) agent.speed = chaseSpeed;
+                if (agent != null)
+                    agent.speed = chaseSpeed;
                 PlayAnimationOnce(WALK2, 0.2f);
                 break;
-
             case EnemyState.Attacking:
                 ForceFreezeAgent();
                 break;
-
             case EnemyState.Sensing:
                 ForceFreezeAgent();
                 break;
         }
     }
 
-void UpdateChaseDestination()
+    void UpdateChaseDestination()
     {
-        if (player == null || isDead || agent == null || !agent.isActiveAndEnabled) return;
-
+        if (player == null || isDead || agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
+            return;
         Vector3 destination = player.position;
         if (keepNearSpawn)
         {
@@ -346,113 +291,82 @@ void UpdateChaseDestination()
             SafeSetDestination(destination);
     }
 
-    // ================= CHUỖI SENSING (SNIFF & ROAR) =================
-IEnumerator PlaySensingSequenceThenChase()
+    private IEnumerator PlaySensingSequenceThenChase()
     {
         sensingRunning = true;
         isLockedStanding = true;
-
         SetInvulnerable(true);
         ChangeState(EnemyState.Sensing);
-
-        yield return StartCoroutine(PlayAnimationAndWait(SNIFF, 1.0f));
+        yield return PlayAnimationAndWait(SNIFF, 1f);
         if (isDead) yield break;
-
-        // Animation Event phát tiếng đúng lúc quái mở hàm.
-        yield return StartCoroutine(PlayAnimationAndWait(ROAR, 1.0f));
-
-        // Chờ tiếng gào phát hết rồi mới lao tới.
-        while (audioSource != null && audioSource.isPlaying && !isDead)
-            yield return null;
-
+        yield return PlayAnimationAndWait(ROAR, 1f);
+        // Giữ đồng bộ tiếng gào mới trên main trước khi bắt đầu đuổi.
+        while (audioSource != null && audioSource.isPlaying && !isDead) yield return null;
         if (isDead) yield break;
-
         hasSensedPlayer = true;
         isLockedStanding = false;
         sensingRunning = false;
-
         SetInvulnerable(false);
         ChangeState(EnemyState.Chasing);
     }
 
-IEnumerator AttackSequence()
+    private IEnumerator AttackSequence()
     {
         attackRunning = true;
-
         DisablePunchHitbox();
         ForceFreezeAgent();
+        yield return PlayAttackAnimation(PUNCH);
+        DisablePunchHitbox();
+        if (animator != null && !isDead)
+            animator.CrossFadeInFixedTime(WALK2, 0.1f);
+        lastAttackTime = Time.time;
+        attackRunning = false;
+        if (player == null || isDead)
+            yield break;
+        float distance = Vector3.Distance(transform.position, player.position);
+        if (distance > attackRadius && distance <= detectAndChaseRadius)
+            ChangeState(EnemyState.Chasing);
+    }
 
-        string attackAnimation = PUNCH;
-
-        if (animator != null && animator.isActiveAndEnabled && !isDead)
-        {
-            animator.Play(attackAnimation, 0, 0f);
-            animator.Update(0f);
-        }
-
+    private IEnumerator PlayAttackAnimation(string animationName)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || isDead)
+            yield break;
+        animator.Play(animationName, 0, 0f);
+        animator.Update(0f);
         yield return null;
-
         while (animator != null && animator.isActiveAndEnabled && !isDead)
         {
-            AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
-
-            if (!current.IsName(attackAnimation) || current.normalizedTime >= 0.95f ||
-                (requireLineOfSight && !CanSeePlayer()))
-            {
-                break;
-            }
-
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (!state.IsName(animationName) || state.normalizedTime >= 0.95f || (requireLineOfSight && !CanSeePlayer()))
+                yield break;
             ForceFreezeAgent();
             RotateTowardsPlayer();
             yield return null;
-        }
-
-        DisablePunchHitbox();
-
-        if (animator != null && !isDead)
-        {
-            animator.CrossFadeInFixedTime(WALK2, 0.1f);
-        }
-
-        lastAttackTime = Time.time;
-        attackRunning = false;
-
-        if (player != null && !isDead)
-        {
-            float currentDistance = Vector3.Distance(transform.position, player.position);
-            if (currentDistance > attackRadius && currentDistance <= detectAndChaseRadius)
-            {
-                ChangeState(EnemyState.Chasing);
-            }
         }
     }
 
     void ExecutePatrol()
     {
-        if (agent == null || !agent.isActiveAndEnabled || isDead) return;
-
+        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh || isDead)
+            return;
         if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.5f)
         {
             SetRandomDestination();
         }
     }
 
-    // ================= XỬ LÝ CHẾT =================
     public void TriggerDeath()
     {
-        if (isDead) return;
-
+        if (isDead)
+            return;
         isDead = true;
         currentState = EnemyState.Dead;
-
         StopAllCoroutines();
         DisablePunchHitbox();
-
         // Tắt âm thanh gầm nếu quái bị tiêu diệt giữa chừng
         StopRoarSound();
-
         SetInvulnerable(false);
-
         if (agent != null)
         {
             if (agent.isActiveAndEnabled && agent.isOnNavMesh)
@@ -460,12 +374,13 @@ IEnumerator AttackSequence()
                 agent.isStopped = true;
                 agent.ResetPath();
             }
+
             agent.enabled = false;
         }
 
         Collider col = GetComponent<Collider>();
-        if (col != null) col.enabled = false;
-
+        if (col != null)
+            col.enabled = false;
         StartCoroutine(DeathSequenceRoutine());
     }
 
@@ -476,7 +391,6 @@ IEnumerator AttackSequence()
             animator.speed = 1f;
             animator.Play(DEATH, 0, 0f);
             yield return null;
-
             while (animator != null && animator.isActiveAndEnabled)
             {
                 AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
@@ -485,57 +399,58 @@ IEnumerator AttackSequence()
                     animator.speed = 0f;
                     break;
                 }
+
                 yield return null;
             }
         }
 
         yield return new WaitForSeconds(destroyDelay);
-
         Destroy(gameObject);
     }
 
     void PlayAnimationOnce(string animName, float transitionDuration = 0.2f)
     {
-        if (animator == null || !animator.gameObject.activeInHierarchy || isDead) return;
-
+        if (animator == null || !animator.gameObject.activeInHierarchy || isDead)
+            return;
         animator.CrossFadeInFixedTime(animName, transitionDuration);
     }
 
-IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTime = 1.0f)
+    IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTime = 1.0f)
     {
-        if (animator == null || !animator.gameObject.activeInHierarchy || isDead) yield break;
-
+        if (animator == null || !animator.gameObject.activeInHierarchy || isDead)
+            yield break;
         animator.CrossFadeInFixedTime(animationName, 0.15f);
         yield return null;
-
         float timeout = 0f;
-        while (animator != null && animator.isActiveAndEnabled && !isDead)
-        {
-            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
-            if (state.IsName(animationName)) break;
-
-            yield return null;
-            timeout += Time.deltaTime;
-            if (timeout > 0.5f) break;
-        }
-
         bool roarSoundPlayed = false;
         while (animator != null && animator.isActiveAndEnabled && !isDead)
         {
             AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
-            if (!state.IsName(animationName)) yield break;
+            if (state.IsName(animationName))
+                break;
+            yield return null;
+            timeout += Time.deltaTime;
+            if (timeout > 0.5f)
+                break;
+        }
 
-            // Hàm bắt đầu mở ở 0,52 giây trong clip gào dài 4,84 giây.
+        while (animator != null && animator.isActiveAndEnabled && !isDead)
+        {
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (!state.IsName(animationName))
+                yield break;
+            // Mốc mở hàm của clip gào dài 4,84 giây.
             if (animationName == ROAR && !roarSoundPlayed && state.normalizedTime >= 0.52f / 4.84f)
             {
                 PlayRoarSound();
                 roarSoundPlayed = true;
             }
-
-            if (state.normalizedTime >= targetNormalizedTime) break;
-
+            if (state.normalizedTime >= targetNormalizedTime)
+                break;
             if (isLockedStanding)
+            {
                 RotateTowardsPlayer();
+            }
 
             yield return null;
         }
@@ -547,7 +462,8 @@ IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTim
         {
             agent.isStopped = true;
             agent.velocity = Vector3.zero;
-            if (agent.hasPath) agent.ResetPath();
+            if (agent.hasPath)
+                agent.ResetPath();
         }
     }
 
@@ -567,7 +483,8 @@ IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTim
 
     void RotateTowardsPlayer()
     {
-        if (player == null || isDead) return;
+        if (player == null || isDead)
+            return;
         Vector3 lookDir = player.position - transform.position;
         lookDir.y = 0;
         if (lookDir != Vector3.zero)
@@ -577,13 +494,12 @@ IEnumerator PlayAnimationAndWait(string animationName, float targetNormalizedTim
         }
     }
 
-void SetRandomDestination()
+    void SetRandomDestination()
     {
-        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh || isDead) return;
-
+        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh || isDead)
+            return;
         Vector3 patrolCenter = keepNearSpawn ? patrolOrigin : transform.position;
         Vector3 randomDirection;
-
         if (keepNearSpawn)
         {
             Vector2 offset = Random.insideUnitCircle * randomPatrolRadius;
@@ -597,33 +513,31 @@ void SetRandomDestination()
         NavMeshHit hit;
         if (!NavMesh.SamplePosition(randomDirection, out hit, randomPatrolRadius, NavMesh.AllAreas))
             return;
-
         Vector3 fromCenter = hit.position - patrolCenter;
         fromCenter.y = 0f;
         if (!keepNearSpawn || fromCenter.sqrMagnitude <= randomPatrolRadius * randomPatrolRadius)
             SafeSetDestination(hit.position);
     }
 
-private bool CanSeePlayer()
+    private bool CanSeePlayer()
     {
-        // Ignore this creature while checking the nearest wall or player hit.
+        // Bỏ collider của chính quái khi tìm vật cản gần nhất.
+        if (player == null)
+            return false;
         Vector3 eye = transform.position + Vector3.up * 1.2f;
         Vector3 target = player.position + Vector3.up;
         Vector3 direction = target - eye;
         float distance = direction.magnitude;
-        if (distance <= 0.01f) return true;
-
-        RaycastHit[] hits = Physics.RaycastAll(eye, direction / distance, distance,
-            ~0, QueryTriggerInteraction.Ignore);
+        if (distance <= 0.01f)
+            return true;
+        RaycastHit[] hits = Physics.RaycastAll(eye, direction / distance, distance, ~0, QueryTriggerInteraction.Ignore);
         RaycastHit nearestHit = default;
         float nearestDistance = float.PositiveInfinity;
-
         foreach (RaycastHit hit in hits)
         {
             Transform hitTransform = hit.transform;
             if (hitTransform == transform || hitTransform.IsChildOf(transform))
                 continue;
-
             if (hit.distance < nearestDistance)
             {
                 nearestDistance = hit.distance;
@@ -631,8 +545,8 @@ private bool CanSeePlayer()
             }
         }
 
-        return nearestHit.transform != null &&
-            (nearestHit.transform == player || nearestHit.transform.IsChildOf(player));
+        // Không trúng collider nào nghĩa là không có vật cản trên đoạn nhìn.
+        return nearestHit.transform == null || nearestHit.transform == player || nearestHit.transform.IsChildOf(player);
     }
 
     void StopEnemy()
@@ -660,10 +574,8 @@ private bool CanSeePlayer()
     void DrawGroundRanges()
     {
         Vector3 groundCenter = transform.position + Vector3.up * gizmoYOffset;
-
         Gizmos.color = chaseRangeColor;
         DrawWireDisk(groundCenter, detectAndChaseRadius);
-
         Gizmos.color = attackRangeColor;
         DrawWireDisk(groundCenter, attackRadius);
     }
@@ -673,7 +585,6 @@ private bool CanSeePlayer()
         int segments = 48;
         float angleStep = 360f / segments;
         Vector3 prevPoint = center + new Vector3(radius, 0, 0);
-
         for (int i = 1; i <= segments; i++)
         {
             float angle = i * angleStep * Mathf.Deg2Rad;

@@ -1,22 +1,23 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
+// Hiển thị dữ liệu một ô đồ và xử lý nhấp chuột phải.
 public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
 {
     public Image icon;
     public TextMeshProUGUI countText;
-
     [Header("--- UI THANH ĐỘ BỀN Ở ĐÁY SLOT ---")]
     public Slider durabilitySlider;
-
-    [HideInInspector] public ItemData item;
-    [HideInInspector] public int count;
-
+    [HideInInspector]
+    public ItemData item;
+    [HideInInspector]
+    public int count;
     private void Awake()
     {
-        if (item == null) ClearSlot();
+        if (item == null)
+            ClearSlot();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -36,18 +37,20 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    // =========================================================================
-    // HÀM SỬ DỤNG VẬT PHẨM TIÊU THỤ (ĐÃ TỐI ƯU ĐỒNG BỘ VỚI MÔ HÌNH TRÊN TAY)
-    // =========================================================================
     public void UseConsumable()
     {
-        if (item == null || count <= 0) return;
-
+        if (Time.timeScale == 0f)
+            return;
+        var inventory = InventoryManager.Instance;
+        if (inventory != null)
+            inventory.FinishConsumeImmediately();
+        if (item == null || count <= 0)
+            return;
         if (InventoryManager.Instance != null)
         {
             // 1. Kiểm tra mô hình vật phẩm đang cầm trên tay
             GameObject handObj = InventoryManager.Instance.FindWeaponInHand(item.itemName);
-            if (handObj != null && handObj.activeInHierarchy)
+            if (handObj != null && handObj.activeInHierarchy && inventory.GetCurrentEquippedSlot() == this)
             {
                 FoodConsumable food = handObj.GetComponent<FoodConsumable>();
                 if (food != null)
@@ -74,7 +77,6 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
     {
         item = newItem;
         count = newCount;
-
         if (item != null && count > 0)
         {
             if (icon != null)
@@ -85,14 +87,14 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
             }
 
             UpdateCountUI();
-
             if (item.itemType == ItemType.Weapon)
             {
                 ShowWeaponDurability();
             }
             else
             {
-                if (durabilitySlider != null) durabilitySlider.gameObject.SetActive(false);
+                if (durabilitySlider != null)
+                    durabilitySlider.gameObject.SetActive(false);
             }
         }
         else
@@ -105,7 +107,6 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
     public bool DeductCount(int amountToRemove = 1)
     {
         count -= amountToRemove;
-
         if (count <= 0)
         {
             ClearSlot();
@@ -139,13 +140,12 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
 
     public void ShowWeaponDurability()
     {
-        if (durabilitySlider == null) return;
-
+        if (durabilitySlider == null)
+            return;
         if (item != null && item.itemType == ItemType.Weapon)
         {
             int cur = 4;
             int max = 4;
-
             if (InventoryManager.Instance != null)
             {
                 GameObject weaponObj = InventoryManager.Instance.FindWeaponInHand(item.itemName);
@@ -178,8 +178,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
 
     public void UpdateDurabilityUI(int currentDurability, int maxDurability)
     {
-        if (durabilitySlider == null) return;
-
+        if (durabilitySlider == null)
+            return;
         if (item != null && item.itemType == ItemType.Weapon && currentDurability > 0)
         {
             durabilitySlider.gameObject.SetActive(true);
@@ -197,7 +197,6 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
     {
         item = null;
         count = 0;
-
         if (icon != null)
         {
             icon.sprite = null;
@@ -208,7 +207,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler
         {
             countText.text = "";
             countText.enabled = false;
-            if (countText.gameObject != null) countText.gameObject.SetActive(false);
+            if (countText.gameObject != null)
+                countText.gameObject.SetActive(false);
         }
 
         if (durabilitySlider != null)
