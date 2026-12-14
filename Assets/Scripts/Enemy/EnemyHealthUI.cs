@@ -29,10 +29,9 @@ public sealed class EnemyHealthUI : MonoBehaviour
             if (hit.transform == player || hit.transform.IsChildOf(player))
                 continue;
             EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
-            NewEnemyHealth boss = hit.collider.GetComponentInParent<NewEnemyHealth>();
-            if (enemy != null || boss != null)
+            if (enemy != null)
             {
-                Show(enemy, boss);
+                Show(enemy, null);
                 return;
             }
 

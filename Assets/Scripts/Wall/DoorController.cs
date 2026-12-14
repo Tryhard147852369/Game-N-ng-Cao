@@ -105,6 +105,7 @@ public class DoorController : MonoBehaviour
 
     private IEnumerator RotateDoor()
     {
+        PlayBossMusicAfterSecondDoor();
         if (openSound != null)
             AudioSource.PlayClipAtPoint(openSound, transform.position, 0.8f);
         Camera camera = Camera.main;
@@ -121,6 +122,23 @@ public class DoorController : MonoBehaviour
         }
 
         hinge.localRotation = openRotation;
+    }
+
+    private void PlayBossMusicAfterSecondDoor()
+    {
+        if (!gameObject.name.Trim().Equals("Door_Middle", System.StringComparison.OrdinalIgnoreCase)) return;
+
+        AudioClip music = Resources.Load<AudioClip>("SFX/Man2Door2Music");
+        if (music == null) return;
+
+        AudioSource source = GetComponent<AudioSource>();
+        if (source == null) source = gameObject.AddComponent<AudioSource>();
+        source.clip = music;
+        source.loop = true;
+        source.volume = 0.2f;
+        source.spatialBlend = 0f;
+        source.playOnAwake = false;
+        source.Play();
     }
 
     private IEnumerator TurnKey(Transform key, Vector3 startPosition, Quaternion startRotation, Vector3 endPosition, Quaternion endRotation, float duration)

@@ -23,6 +23,7 @@ public class EnemyCombat : MonoBehaviour
     private float nextDamageTime = 0f;
     [Header("Cấu hình Âm thanh (Audio)")]
     public AudioSource audioSource;
+    public AudioClip scratchSound;
     public AudioClip rageSound;
     [Header("Cấu hình Gizmos")]
     public bool showGizmosAlways = true;
@@ -35,16 +36,41 @@ public class EnemyCombat : MonoBehaviour
     private bool isDead = false;
     private bool isCombatActive = false;
     private bool isPlayerInZone = false;
+    private AudioClip amplifiedRageSound;
     public bool IsCombatActive => isCombatActive;
 
 #region AUDIO CONTROL
     public void PlayRageSound()
     {
-        if (audioSource != null && rageSound != null && !isDead)
-        {
-            audioSource.clip = rageSound;
-            audioSource.Play();
-        }
+        if (audioSource == null || rageSound == null || isDead) return;
+        audioSource.clip = GetAmplifiedRageSound();
+        audioSource.time = 0f;
+        audioSource.Play();
+    }
+
+    private AudioClip GetAmplifiedRageSound()
+    {
+        if (amplifiedRageSound != null) return amplifiedRageSound;
+
+        int channels = rageSound.channels;
+        int firstSample = Mathf.FloorToInt(rageSound.frequency * 0.08f);
+        int sampleCount = rageSound.samples - firstSample;
+        if (sampleCount <= 0) return rageSound;
+
+        float[] samples = new float[sampleCount * channels];
+        if (!rageSound.GetData(samples, firstSample)) return rageSound;
+        for (int i = 0; i < samples.Length; i++)
+            samples[i] = Mathf.Clamp(samples[i] * 1.5f, -1f, 1f);
+
+        amplifiedRageSound = AudioClip.Create("BossRoar_Amplified", sampleCount, channels, rageSound.frequency, false);
+        amplifiedRageSound.SetData(samples, 0);
+        return amplifiedRageSound;
+    }
+
+    public void PlayScratchSound()
+    {
+        if (audioSource != null && scratchSound != null && !isDead)
+            audioSource.PlayOneShot(scratchSound, 2f);
     }
 
     public void StopRageSound()
@@ -345,9 +371,15 @@ public class EnemyCombat : MonoBehaviour
         if (attackHitbox != null && !isDead)
             attackHitbox.enabled = true;
         timeout = 0f;
+        bool scratchPlayed = false;
         while (timeout < 3.0f)
         {
             AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(layer);
+            if (!scratchPlayed && info.IsName(stateName) && info.normalizedTime >= 0.3f)
+            {
+                PlayScratchSound();
+                scratchPlayed = true;
+            }
             if (!info.IsName(stateName) || info.normalizedTime >= 0.95f)
             {
                 break;

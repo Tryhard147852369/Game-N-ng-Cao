@@ -90112,7 +90112,8 @@ MonoBehaviour:
   damageInterval: 0.5
   attackHitbox: {fileID: 460922646}
   audioSource: {fileID: 1262140734}
-  rageSound: {fileID: 8300000, guid: 98b2b35b54226ca4287dad5444ab93af, type: 3}
+  scratchSound: {fileID: 8300000, guid: bf8ff1c2574a6a44c8f12cd99f1f60dc, type: 3}
+  rageSound: {fileID: 8300000, guid: e608890bd2e8d984eb7bde2fd7798ed3, type: 3}
   showGizmosAlways: 1
   detectRangeColor: {r: 1, g: 0.92, b: 0.016, a: 1}
   loseRangeColor: {r: 1, g: 0.6, b: 0, a: 0.8}
@@ -90152,7 +90153,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 98b2b35b54226ca4287dad5444ab93af, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
