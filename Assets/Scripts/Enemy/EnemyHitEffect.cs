@@ -14,6 +14,7 @@ public static class EnemyHitEffect
         }
 
         ParticleSystem particles = effect.AddComponent<ParticleSystem>();
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = particles.main;
         main.loop = false;
         main.playOnAwake = false;

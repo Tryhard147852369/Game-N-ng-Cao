@@ -30,14 +30,12 @@ public class EnemyFollow : MonoBehaviour
 
     [Header("3.1 Tốc độ gây Damage liên tục (Tự chỉnh trên Inspector)")]
     public float punchDamageInterval = 0.2f;
-    public float biteDamageInterval = 0.15f;
 
     [Header("4. Trạng thái")]
     public EnemyState currentState = EnemyState.Patrol;
 
     [Header("5. Hitbox Attacks")]
     public EnemyHitbox punchHitbox;
-    public EnemyHitbox biteHitbox;
 
     [Header("6. Cài đặt khi Chết")]
     public float destroyDelay = 2.0f;
@@ -81,7 +79,6 @@ public class EnemyFollow : MonoBehaviour
     private const string WALK2 = "Creep|Walk2_Action";
     private const string SNIFF = "Creep|Sniff_Action";
     private const string ROAR = "Creep|Roar_Action";
-    private const string BITE = "Creep|Bite_Action";
     private const string PUNCH = "Creep|Punch_Action";
     private const string DEATH = "Creep|Death_Action";
 
@@ -98,20 +95,6 @@ public class EnemyFollow : MonoBehaviour
     public void DisablePunchHitbox()
     {
         if (punchHitbox != null) punchHitbox.DisableHitbox();
-    }
-
-    public void EnableBiteHitbox()
-    {
-        if (biteHitbox != null && !isDead)
-        {
-            biteHitbox.damageInterval = biteDamageInterval;
-            biteHitbox.EnableHitbox();
-        }
-    }
-
-    public void DisableBiteHitbox()
-    {
-        if (biteHitbox != null) biteHitbox.DisableHitbox();
     }
 
     public void PlayScratchSound()
@@ -205,7 +188,6 @@ public class EnemyFollow : MonoBehaviour
             animator.applyRootMotion = false;
 
         DisablePunchHitbox();
-        DisableBiteHitbox();
 
         ChangeState(EnemyState.Patrol);
         SetRandomDestination();
@@ -397,11 +379,9 @@ IEnumerator AttackSequence()
         attackRunning = true;
 
         DisablePunchHitbox();
-        DisableBiteHitbox();
         ForceFreezeAgent();
 
-        bool isPunch = Random.value > 0.5f;
-        string attackAnimation = isPunch ? PUNCH : BITE;
+        string attackAnimation = PUNCH;
 
         if (animator != null && animator.isActiveAndEnabled && !isDead)
         {
@@ -427,7 +407,6 @@ IEnumerator AttackSequence()
         }
 
         DisablePunchHitbox();
-        DisableBiteHitbox();
 
         if (animator != null && !isDead)
         {
@@ -467,7 +446,6 @@ IEnumerator AttackSequence()
 
         StopAllCoroutines();
         DisablePunchHitbox();
-        DisableBiteHitbox();
 
         // Tắt âm thanh gầm nếu quái bị tiêu diệt giữa chừng
         StopRoarSound();
@@ -645,7 +623,8 @@ private bool CanSeePlayer()
             }
         }
 
-        return nearestHit.transform == player || nearestHit.transform.IsChildOf(player);
+        return nearestHit.transform != null &&
+            (nearestHit.transform == player || nearestHit.transform.IsChildOf(player));
     }
 
     void StopEnemy()
