@@ -5,7 +5,9 @@ using TMPro;
 public class ItemNotification : MonoBehaviour
 {
     public static ItemNotification Instance;
-    public TMP_Text notificationText;
+    public TMP_FontAsset pickupHintFont;
+    
+public TMP_Text notificationText;
     private float hideTimer;
     void Awake()
     {
@@ -45,9 +47,23 @@ public class ItemNotification : MonoBehaviour
     {
         if (notificationText == null)
             return;
-        if (notificationText.text != message)
-            notificationText.text = message;
-        hideTimer = 0f; // Giữ gợi ý đến khi không còn nhìn vào vật phẩm.
+
+        if (pickupHintFont != null)
+            notificationText.font = pickupHintFont;
+        notificationText.fontStyle = FontStyles.Bold;
+        notificationText.color = new Color(0.776f, 0.149f, 0.133f, 1f);
+        notificationText.textWrappingMode = TextWrappingModes.NoWrap;
+        notificationText.alignment = TextAlignmentOptions.Center;
+        notificationText.enableAutoSizing = true;
+        notificationText.fontSizeMin = 13f;
+        notificationText.fontSizeMax = 18f;
+        if (notificationText.rectTransform.sizeDelta.x < 620f)
+            notificationText.rectTransform.sizeDelta = new Vector2(620f, 54f);
+
+        string upperMessage = message.ToUpperInvariant();
+        if (notificationText.text != upperMessage)
+            notificationText.text = upperMessage;
+        hideTimer = 0f;
     }
 
     public void ClearHint()

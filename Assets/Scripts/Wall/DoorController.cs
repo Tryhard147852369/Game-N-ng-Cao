@@ -28,17 +28,13 @@ public class DoorController : MonoBehaviour
             openSound = Resources.Load<AudioClip>("SFX/DoorOpen");
     }
 
-    private void Update()
-    {
-        if (Input.GetMouseButtonDown(0))
-            TryOpenDoor();
-    }
 
-    public void TryOpenDoor()
+
+public void TryOpenDoor()
     {
         if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked || MouseMovement.CursorCapturedThisFrame)
             return;
-        if (isOpen || isOpening || keyInHand == null || !keyInHand.activeInHierarchy)
+        if (isOpen || isOpening || !IsRequiredKeyEquipped())
             return;
         Camera camera = Camera.main;
         if (camera == null)
@@ -59,6 +55,29 @@ public class DoorController : MonoBehaviour
             return;
         }
     }
+
+private bool IsRequiredKeyEquipped()
+    {
+        if (keyInHand == null || !keyInHand.activeInHierarchy || InventoryManager.Instance == null)
+            return false;
+
+        InventorySlotUI slot = InventoryManager.Instance.GetCurrentEquippedSlot();
+        if (slot == null || slot.item == null)
+            return false;
+
+        WeaponData keyData = keyInHand.GetComponent<WeaponData>();
+        string requiredKey = keyData != null ? keyData.weaponName : keyInHand.name;
+        return string.Equals(NormalizeKeyName(slot.item.itemName), NormalizeKeyName(requiredKey), System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    private string NormalizeKeyName(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        return value.Replace("_Data", "").Replace("_Item", "").Replace("_", "").Replace("-", "").Trim();
+    }
+
 
     private IEnumerator OpenDoor()
     {

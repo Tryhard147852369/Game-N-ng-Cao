@@ -34,13 +34,26 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         if (ItemNotification.Instance != null)
-            ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + target.itemData.itemName);
+            ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + GetPickupDisplayName(target.itemData));
         if (!Input.GetKeyDown(pickupKey))
             return;
         PlayerCharacterAnimation arms = GetComponent<PlayerCharacterAnimation>();
         if (arms != null)
             arms.PlayPickup();
         target.Pickup(inventoryManager);
+    }
+
+    private string GetPickupDisplayName(ItemData item)
+    {
+        string name = item.itemName.ToLowerInvariant();
+        if (name.Contains("flashlight")) return "ĐÈN PIN";
+        if (name.Contains("water")) return "NƯỚC";
+        if (name.Contains("midkit") || name.Contains("health")) return "MÁU";
+        if (name.Contains("apple")) return "TÁO";
+        if (name.Contains("axe")) return "RÌU";
+        if (name.Contains("knife") || name.Contains("sword")) return "KIẾM";
+        if (name.Contains("key")) return "CHÌA KHÓA";
+        return item.itemName.Replace("_", " ").ToUpperInvariant();
     }
 
     private ItemPickup FindPickupTarget()

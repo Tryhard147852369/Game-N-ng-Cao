@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,7 +14,9 @@ public sealed class DungeonLevelGoal : MonoBehaviour
     public TMP_Text objective;
     public GameObject defeatPanel;
     public DungeonPauseMenu pauseMenu;
-    private bool ended;
+    private bool openingPortal;
+    
+private bool ended;
     private bool portalOpened;
     private float gateOpenTimer;
     private Vector3 previousPlayerPosition;
@@ -94,19 +97,25 @@ private void Update()
 private void UpdateObjective()
     {
         bool hasKey = inventory.slots.Exists(s => s != null && s.item == key && s.count > 0);
+        bool keyEquipped = IsKeyEquipped();
         bool cleared = guardian == null || guardian.currentHealth <= 0;
         bool near = NearExit();
+
         string task = !hasKey ? "Tìm chìa khóa tại kho phía Tây Bắc." : !cleared ? "Hạ lính gác ở cửa phía Đông Bắc." : "Đến cổng sáng xanh để sang màn 2.";
         if (portalOpened)
             task = "Bước qua cổng xoáy để sang màn 2.";
+        else if (openingPortal)
+            task = "Đang xoay chìa mở cổng...";
         else if (near && hasKey && cleared)
-            task = "Chuột phải mở cổng · Bước qua để sang màn 2";
+            task = keyEquipped ? "Chuột phải xoay chìa mở cổng · Bước qua để sang màn 2" : "Trang bị chìa khóa rồi chuột phải mở cổng";
 
         string message = "KHU NGỤC BỎ HOANG\n" + task;
         if (objective.text != message)
             objective.text = message;
-        if (near && hasKey && cleared && !portalOpened && Input.GetMouseButtonDown(1))
-            OpenPortal();
+
+        bool canInteract = Cursor.lockState == CursorLockMode.Locked && !MouseMovement.CursorCapturedThisFrame;
+        if (near && hasKey && keyEquipped && cleared && !portalOpened && !openingPortal && canInteract && Input.GetMouseButtonDown(1))
+            StartCoroutine(OpenPortal());
     }
 
 private bool NearExit()
@@ -118,13 +127,74 @@ private bool NearExit()
         return Vector3.Distance(eye, target) < 6f && !Physics.Linecast(eye, target, ~0, QueryTriggerInteraction.Ignore);
     }
 
-private void OpenPortal()
+private IEnumerator OpenPortal()
     {
-        portalOpened = true;
+        if (openingPortal || portalOpened || !IsKeyEquipped())
+            yield break;
+
+        openingPortal = true;
+        GameObject keyModel = GetEquippedKeyModel();
+        PlayerCharacterAnimation characterAnimation = FindAnyObjectByType<PlayerCharacterAnimation>();
+        if (characterAnimation != null)
+            characterAnimation.PlayUnlock();
+
+        if (keyModel != null)
+            yield return AnimateUnlockKey(keyModel.transform);
+
+        AudioClip openSound = Resources.Load<AudioClip>("SFX/DoorOpen");
+        if (openSound != null && exitPoint != null)
+            AudioSource.PlayClipAtPoint(openSound, exitPoint.position, 0.9f);
+
         gateOpenTimer = 0f;
         if (exitSeal != null)
             exitSeal.SetActive(false);
+        portalOpened = true;
+        openingPortal = false;
     }
+
+private bool IsKeyEquipped()
+    {
+        InventorySlotUI slot = inventory != null ? inventory.GetCurrentEquippedSlot() : null;
+        return key != null && slot != null && slot.item == key && slot.count > 0 && GetEquippedKeyModel() != null;
+    }
+
+    private GameObject GetEquippedKeyModel()
+    {
+        if (inventory == null || key == null)
+            return null;
+
+        GameObject keyModel = inventory.FindWeaponInHand(key.itemName);
+        return keyModel != null && keyModel.activeInHierarchy ? keyModel : null;
+    }
+
+    private IEnumerator AnimateUnlockKey(Transform keyTransform)
+    {
+        Vector3 startPosition = keyTransform.localPosition;
+        Quaternion startRotation = keyTransform.localRotation;
+        Vector3 insertedPosition = startPosition + new Vector3(-0.1f, 0.16f, 0.22f);
+        Quaternion turnedRotation = startRotation * Quaternion.AngleAxis(155f, Vector3.right);
+
+        yield return MoveKey(keyTransform, startPosition, startRotation, insertedPosition, turnedRotation, 0.55f);
+        yield return new WaitForSeconds(0.12f);
+        yield return MoveKey(keyTransform, insertedPosition, turnedRotation, startPosition, startRotation, 0.45f);
+    }
+
+    private IEnumerator MoveKey(Transform keyTransform, Vector3 fromPosition, Quaternion fromRotation, Vector3 toPosition, Quaternion toRotation, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            keyTransform.localPosition = Vector3.Lerp(fromPosition, toPosition, t);
+            keyTransform.localRotation = Quaternion.Slerp(fromRotation, toRotation, t);
+            yield return null;
+        }
+
+        keyTransform.localPosition = toPosition;
+        keyTransform.localRotation = toRotation;
+    }
+
 
 private void ShowPortal()
     {
