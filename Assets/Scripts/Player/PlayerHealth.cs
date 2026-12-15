@@ -41,12 +41,21 @@ public class PlayerHealth : MonoBehaviour
             Die();
     }
 
-    private void Die()
+private void Die()
     {
         if (isDead)
             return;
+
         isDead = true;
         StopPlayerControls();
+
+        // Màn 1 có bảng thua riêng; Màn 2 dùng bảng kết quả trong menu tạm dừng.
+        if (FindAnyObjectByType<DungeonLevelGoal>() == null)
+        {
+            DungeonPauseMenu pauseMenu = FindAnyObjectByType<DungeonPauseMenu>();
+            if (pauseMenu != null)
+                pauseMenu.ShowResult(false);
+        }
     }
 
     private void UpdateHealthUI()

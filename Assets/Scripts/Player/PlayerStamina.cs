@@ -98,20 +98,28 @@ public sealed class PlayerStamina : MonoBehaviour
         breathRoutine = StartCoroutine(PlayBreathSegment());
     }
 
-    private System.Collections.IEnumerator PlayBreathSegment()
+private System.Collections.IEnumerator PlayBreathSegment()
     {
         exhaustionBreathSource.Stop();
         exhaustionBreathSource.clip = exhaustionBreathClip;
         float start = Mathf.Clamp(breathSegmentStart, 0f, Mathf.Max(0f, exhaustionBreathClip.length - 0.05f));
         float end = Mathf.Min(exhaustionBreathClip.length, start + Mathf.Max(0.1f, breathSegmentDuration));
+        float duration = end - start;
         exhaustionBreathSource.time = start;
         exhaustionBreathSource.Play();
-        yield return new WaitForSeconds(end - start);
+
+        PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
+        if (flash == null)
+            flash = gameObject.AddComponent<PlayerDamageFlash>();
+        flash.ShowExhaustion();
+
+        yield return new WaitForSecondsRealtime(duration);
         exhaustionBreathSource.Stop();
+        flash.HideExhaustion();
         breathRoutine = null;
     }
 
-    public void StopExhaustionBreath()
+public void StopExhaustionBreath()
     {
         if (breathRoutine != null)
         {
@@ -121,6 +129,10 @@ public sealed class PlayerStamina : MonoBehaviour
 
         if (exhaustionBreathSource != null)
             exhaustionBreathSource.Stop();
+
+        PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
+        if (flash != null)
+            flash.HideExhaustion();
     }
 
     private void OnDisable()
