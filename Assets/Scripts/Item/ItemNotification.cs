@@ -6,7 +6,7 @@ public class ItemNotification : MonoBehaviour
 {
     public static ItemNotification Instance;
     public TMP_FontAsset pickupHintFont;
-    
+
 public TMP_Text notificationText;
     private float hideTimer;
     void Awake()
@@ -51,7 +51,7 @@ public TMP_Text notificationText;
         if (pickupHintFont != null)
             notificationText.font = pickupHintFont;
         notificationText.fontStyle = FontStyles.Bold;
-        notificationText.color = new Color(0.776f, 0.149f, 0.133f, 1f);
+        notificationText.color = new Color(1f, 0.88f, 0.63f, 1f);
         notificationText.textWrappingMode = TextWrappingModes.NoWrap;
         notificationText.alignment = TextAlignmentOptions.Center;
         notificationText.enableAutoSizing = true;

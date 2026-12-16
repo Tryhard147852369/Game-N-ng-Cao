@@ -8,8 +8,10 @@ public sealed class GothicInventoryHover : MonoBehaviour, IPointerEnterHandler, 
     [SerializeField]
     private GothicInventoryGraphic frame;
     private bool hovered;
+    private InventorySlotUI slot;
     private void Awake()
     {
+        slot = GetComponent<InventorySlotUI>();
         if (frame == null)
             frame = GetComponentInChildren<GothicInventoryGraphic>(true);
     }
@@ -28,7 +30,10 @@ public sealed class GothicInventoryHover : MonoBehaviour, IPointerEnterHandler, 
     {
         if (frame == null)
             return;
-        float target = hovered ? 1 : 0;
+        // Giữ viền sáng ở ô đang cầm, kể cả khi đã đóng balo.
+        var inventory = InventoryManager.Instance;
+        bool equipped = slot != null && inventory != null && inventory.GetCurrentEquippedSlot() == slot;
+        float target = hovered ? 1 : equipped ? .8f : 0;
         if (Mathf.Abs(frame.highlight - target) < .001f)
             return;
         frame.highlight = Mathf.MoveTowards(frame.highlight, target, Time.unscaledDeltaTime * 7);

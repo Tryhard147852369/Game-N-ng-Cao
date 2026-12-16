@@ -52,7 +52,6 @@ public class EnemyFollow : MonoBehaviour
     private NavMeshAgent agent;
     private Animator animator;
     private Transform player;
-    private EnemyHealth health;
     private float lastAttackTime;
     private bool isLockedStanding = false;
     private bool hasSensedPlayer = false;
@@ -81,10 +80,6 @@ public class EnemyFollow : MonoBehaviour
         if (punchHitbox != null)
             punchHitbox.DisableHitbox();
     }
-
-
-
-
 
     public void PlayScratchSound()
     {
@@ -127,11 +122,6 @@ public class EnemyFollow : MonoBehaviour
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
         // Tìm EnemyHealth linh hoạt trên chính nó, con hoặc cha
-        health = GetComponent<EnemyHealth>();
-        if (health == null)
-            health = GetComponentInChildren<EnemyHealth>();
-        if (health == null)
-            health = GetComponentInParent<EnemyHealth>();
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
@@ -219,30 +209,12 @@ public class EnemyFollow : MonoBehaviour
         if (currentState != EnemyState.Patrol)
         {
             hasSensedPlayer = false;
-            SetInvulnerable(false);
+
             ChangeState(EnemyState.Patrol);
             SetRandomDestination();
         }
 
         ExecutePatrol();
-    }
-
-    private void SetInvulnerable(bool state)
-    {
-        if (health != null)
-        {
-            health.isInvulnerable = state;
-        }
-
-        NewEnemyHealth newHealth = GetComponent<NewEnemyHealth>();
-        if (newHealth == null)
-            newHealth = GetComponentInChildren<NewEnemyHealth>();
-        if (newHealth == null)
-            newHealth = GetComponentInParent<NewEnemyHealth>();
-        if (newHealth != null)
-        {
-            newHealth.isInvulnerable = state;
-        }
     }
 
     void ChangeState(EnemyState newState)
@@ -293,9 +265,10 @@ public class EnemyFollow : MonoBehaviour
 
     private IEnumerator PlaySensingSequenceThenChase()
     {
+        // Quái vẫn nhận sát thương trong toàn bộ nhịp ngửi/gầm.
         sensingRunning = true;
         isLockedStanding = true;
-        SetInvulnerable(true);
+
         ChangeState(EnemyState.Sensing);
         yield return PlayAnimationAndWait(SNIFF, 1f);
         if (isDead) yield break;
@@ -306,7 +279,7 @@ public class EnemyFollow : MonoBehaviour
         hasSensedPlayer = true;
         isLockedStanding = false;
         sensingRunning = false;
-        SetInvulnerable(false);
+
         ChangeState(EnemyState.Chasing);
     }
 
@@ -366,7 +339,7 @@ public class EnemyFollow : MonoBehaviour
         DisablePunchHitbox();
         // Tắt âm thanh gầm nếu quái bị tiêu diệt giữa chừng
         StopRoarSound();
-        SetInvulnerable(false);
+
         if (agent != null)
         {
             if (agent.isActiveAndEnabled && agent.isOnNavMesh)

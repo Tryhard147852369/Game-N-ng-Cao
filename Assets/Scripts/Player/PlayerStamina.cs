@@ -45,6 +45,7 @@ public sealed class PlayerStamina : MonoBehaviour
             {
                 exhausted = true;
                 IsSprinting = false;
+                GetScreenFlash().ShowExhaustion();
                 PlayExhaustionBreath();
             }
         }
@@ -63,6 +64,8 @@ public sealed class PlayerStamina : MonoBehaviour
         Current = Mathf.Min(maxStamina, Current + recoveryRate * deltaTime);
         if (Current >= maxStamina * .25f)
         {
+            if (exhausted)
+                GetScreenFlash().HideExhaustion();
             exhausted = false;
             breathPlayed = false;
         }
@@ -98,7 +101,7 @@ public sealed class PlayerStamina : MonoBehaviour
         breathRoutine = StartCoroutine(PlayBreathSegment());
     }
 
-private System.Collections.IEnumerator PlayBreathSegment()
+    private System.Collections.IEnumerator PlayBreathSegment()
     {
         exhaustionBreathSource.Stop();
         exhaustionBreathSource.clip = exhaustionBreathClip;
@@ -107,19 +110,12 @@ private System.Collections.IEnumerator PlayBreathSegment()
         float duration = end - start;
         exhaustionBreathSource.time = start;
         exhaustionBreathSource.Play();
-
-        PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
-        if (flash == null)
-            flash = gameObject.AddComponent<PlayerDamageFlash>();
-        flash.ShowExhaustion();
-
         yield return new WaitForSecondsRealtime(duration);
         exhaustionBreathSource.Stop();
-        flash.HideExhaustion();
         breathRoutine = null;
     }
 
-public void StopExhaustionBreath()
+    public void StopExhaustionBreath()
     {
         if (breathRoutine != null)
         {
@@ -129,7 +125,6 @@ public void StopExhaustionBreath()
 
         if (exhaustionBreathSource != null)
             exhaustionBreathSource.Stop();
-
         PlayerDamageFlash flash = GetComponent<PlayerDamageFlash>();
         if (flash != null)
             flash.HideExhaustion();
@@ -139,5 +134,11 @@ public void StopExhaustionBreath()
     {
         IsSprinting = false;
         StopExhaustionBreath();
+    }
+
+    private PlayerDamageFlash GetScreenFlash()
+    {
+        var flash = GetComponent<PlayerDamageFlash>();
+        return flash != null ? flash : gameObject.AddComponent<PlayerDamageFlash>();
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Tìm món đồ trước camera và nhặt bằng phím E.
+// Nhặt đồ và hiện gợi ý tương tác trước camera.
 public class PlayerInteraction : MonoBehaviour
 {
     public Camera mainCamera;
@@ -8,8 +8,10 @@ public class PlayerInteraction : MonoBehaviour
     public float pickupRadius = 0.7f;
     public KeyCode pickupKey = KeyCode.E;
     public InventoryManager inventoryManager;
-    void Start()
+    private DungeonLevelGoal levelGoal;
+    private void Start()
     {
+        levelGoal = FindAnyObjectByType<DungeonLevelGoal>();
         if (mainCamera == null)
             mainCamera = Camera.main;
         if (inventoryManager == null)
@@ -26,21 +28,25 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         ItemPickup target = FindPickupTarget();
-        if (target == null)
-        {
-            if (ItemNotification.Instance != null)
-                ItemNotification.Instance.ClearHint();
-            return;
-        }
-
-        if (ItemNotification.Instance != null)
-            ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + GetPickupDisplayName(target.itemData));
-        if (!Input.GetKeyDown(pickupKey))
+        ShowInteractionHint(target);
+        if (target == null || !Input.GetKeyDown(pickupKey))
             return;
         PlayerCharacterAnimation arms = GetComponent<PlayerCharacterAnimation>();
         if (arms != null)
             arms.PlayPickup();
         target.Pickup(inventoryManager);
+    }
+
+    // Ưu tiên thao tác cửa khi đang đứng trước cổng.
+    private void ShowInteractionHint(ItemPickup item)
+    {
+        if (ItemNotification.Instance == null) return;
+        string portal = levelGoal != null ? levelGoal.PortalHint() : string.Empty;
+        DoorController door = DoorController.FindTarget(mainCamera);
+        if (!string.IsNullOrEmpty(portal)) ItemNotification.Instance.ShowHint(portal);
+        else if (door != null) ItemNotification.Instance.ShowHint(door.InteractionHint());
+        else if (item != null) ItemNotification.Instance.ShowHint("Nhấn [" + pickupKey + "] để nhặt " + GetPickupDisplayName(item.itemData));
+        else ItemNotification.Instance.ClearHint();
     }
 
     private string GetPickupDisplayName(ItemData item)
@@ -52,7 +58,8 @@ public class PlayerInteraction : MonoBehaviour
         if (name.Contains("apple")) return "TÁO";
         if (name.Contains("axe")) return "RÌU";
         if (name.Contains("knife") || name.Contains("sword")) return "KIẾM";
-        if (name.Contains("key")) return "CHÌA KHÓA";
+        if (name.Contains("key"))
+            return name.Contains("02") ? "CHÌA ĐẠI SẢNH II" : "CHÌA CỔNG I";
         return item.itemName.Replace("_", " ").ToUpperInvariant();
     }
 

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Light))]
-// Tạo dao động nhẹ cho ánh đuốc ở menu.
+// Dao động ánh đuốc cho menu và các khu trong hầm ngục.
 public sealed class MenuTorchLight : MonoBehaviour
 {
     private Light torch;

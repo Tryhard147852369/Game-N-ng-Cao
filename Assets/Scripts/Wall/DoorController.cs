@@ -6,7 +6,7 @@ using UnityEngine.AI;
 public class DoorController : MonoBehaviour
 {
     public GameObject keyInHand;
-    public float interactDistance = 5f;
+    public float interactDistance = 5.5f;
     public bool destroyKeyAfterUse = true;
     public float openAngle = 100f;
     public float openDuration = 1.1f;
@@ -18,6 +18,7 @@ public class DoorController : MonoBehaviour
     private Transform hinge;
     private bool isOpening;
     private bool isOpen;
+    public bool IsOpen => isOpen;
     private float leafDirection = 1f;
     private void Awake()
     {
@@ -28,35 +29,69 @@ public class DoorController : MonoBehaviour
             openSound = Resources.Load<AudioClip>("SFX/DoorOpen");
     }
 
-
-
-public void TryOpenDoor()
+    public void TryOpenDoor()
     {
         if (Time.timeScale == 0f || Cursor.lockState != CursorLockMode.Locked || MouseMovement.CursorCapturedThisFrame)
             return;
         if (isOpen || isOpening || !IsRequiredKeyEquipped())
             return;
-        Camera camera = Camera.main;
-        if (camera == null)
-            return;
-        Ray ray = camera.ViewportPointToRay(new Vector3(0.5f, 0.5f));
-        RaycastHit[] hits = Physics.RaycastAll(ray, interactDistance);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        Transform player = camera.transform.root;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.transform == player || hit.transform.IsChildOf(player))
-                continue;
-            DoorController target = hit.collider.GetComponentInParent<DoorController>();
-            if (target == null)
-                return;
-            if (target == this)
-                StartCoroutine(OpenDoor());
-            return;
-        }
+        if (FindTarget(Camera.main, interactDistance) == this)
+            StartCoroutine(OpenDoor());
     }
 
-private bool IsRequiredKeyEquipped()
+    // Vùng ngắm rộng hơn, không phải trúng đúng ổ khóa.
+    public static DoorController FindTarget(Camera camera, float distance = 5.5f)
+    {
+        if (camera == null) return null;
+        Ray ray = camera.ViewportPointToRay(new Vector3(0.5f, 0.5f));
+        DoorController target = null;
+        float best = float.PositiveInfinity;
+        foreach (Collider collider in Physics.OverlapSphere(ray.origin, distance, ~0, QueryTriggerInteraction.Ignore))
+        {
+            DoorController door = collider.GetComponentInParent<DoorController>();
+            if (door == null || door.isOpen) continue;
+            Vector3 point = AimPoint(collider.bounds, ray);
+            Vector3 offset = point - ray.origin;
+            float ahead = Vector3.Dot(offset, ray.direction);
+            float miss = Vector3.Cross(offset, ray.direction).magnitude;
+            if (ahead < 0.1f || offset.magnitude > distance || miss > 1.35f) continue;
+            float score = miss + offset.magnitude * 0.08f;
+            if (score >= best || !door.HasClearView(camera, point)) continue;
+            best = score;
+            target = door;
+        }
+        return target;
+    }
+
+    private static Vector3 AimPoint(Bounds bounds, Ray ray)
+    {
+        float along = Mathf.Max(0f, Vector3.Dot(bounds.center - ray.origin, ray.direction));
+        return bounds.ClosestPoint(ray.GetPoint(along));
+    }
+
+    // Bỏ qua cơ thể và vật đang cầm; tường vẫn chắn tương tác.
+    private bool HasClearView(Camera camera, Vector3 point)
+    {
+        Vector3 direction = point - camera.transform.position;
+        foreach (RaycastHit hit in Physics.RaycastAll(camera.transform.position, direction.normalized, direction.magnitude, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform.IsChildOf(camera.transform.root)) continue;
+            if (hit.collider.GetComponentInParent<ItemPickup>() != null) continue;
+            if (hit.collider.GetComponentInParent<DoorController>() == this) continue;
+            return false;
+        }
+        return true;
+    }
+
+    public string InteractionHint()
+    {
+        if (isOpening) return "ĐANG MỞ CỬA...";
+        if (IsRequiredKeyEquipped()) return "[CHUỘT PHẢI] MỞ CỬA";
+        string key = keyInHand != null && keyInHand.name.Contains("02") ? "CHÌA II" : "CHÌA I";
+        return "CẦM " + key + " Ở Ô NHANH [1–3] ĐỂ MỞ CỬA";
+    }
+
+    private bool IsRequiredKeyEquipped()
     {
         if (keyInHand == null || !keyInHand.activeInHierarchy || InventoryManager.Instance == null)
             return false;

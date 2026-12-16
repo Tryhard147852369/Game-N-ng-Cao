@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public sealed class DungeonMenuController : MonoBehaviour
 {
     public GameObject mainPanel, levelsPanel, settingsPanel, quitPanel, loadingPanel;
+    public GameObject aboutPanel;
     public Slider volumeSlider, sensitivitySlider;
     public TMP_Text volumeValue, sensitivityValue, loadingText;
     public Button secondLevelButton;
@@ -49,11 +50,13 @@ public sealed class DungeonMenuController : MonoBehaviour
             mainPanel,
             levelsPanel,
             settingsPanel,
+            aboutPanel,
             quitPanel
         }
 
         )
-            item.SetActive(item == panel);
+            if (item != null)
+                item.SetActive(item == panel);
     }
 
     public void Main()
@@ -70,6 +73,12 @@ public sealed class DungeonMenuController : MonoBehaviour
     public void Settings()
     {
         Show(settingsPanel);
+    }
+
+    // Hiện danh sách thành viên nhóm.
+    public void About()
+    {
+        Show(aboutPanel);
     }
 
     public void ConfirmQuit()

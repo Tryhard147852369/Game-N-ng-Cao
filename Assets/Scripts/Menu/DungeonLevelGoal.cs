@@ -15,8 +15,7 @@ public sealed class DungeonLevelGoal : MonoBehaviour
     public GameObject defeatPanel;
     public DungeonPauseMenu pauseMenu;
     private bool openingPortal;
-    
-private bool ended;
+    private bool ended;
     private bool portalOpened;
     private float gateOpenTimer;
     private Vector3 previousPlayerPosition;
@@ -28,13 +27,12 @@ private bool ended;
     private GameObject exitSeal;
     private bool portalVisualsShown;
     private const float GateOpenDuration = 1.4f;
-private void Start()
+    private void Start()
     {
         defeatPanel.SetActive(false);
         previousPlayerPosition = player.transform.position;
         if (exitPoint == null)
             return;
-
         Transform[] parts = exitPoint.GetComponentsInChildren<Transform>(true);
         movingGatePieces = new Transform[parts.Length];
         gatePieceStartPositions = new Vector3[parts.Length];
@@ -61,7 +59,7 @@ private void Start()
             portalVortex.SetActive(false);
     }
 
-private void Update()
+    private void Update()
     {
         if (ended)
             return;
@@ -70,9 +68,9 @@ private void Update()
             Defeat();
             return;
         }
+
         if (Time.timeScale == 0)
             return;
-
         UpdateObjective();
         if (portalOpened)
         {
@@ -81,70 +79,92 @@ private void Update()
             for (int i = 0; i < movingGatePieceCount; i++)
                 if (movingGatePieces[i] != null)
                     movingGatePieces[i].localPosition = gatePieceStartPositions[i] + Vector3.up * lift;
-
             if (gateOpenTimer >= GateOpenDuration && !portalVisualsShown)
                 ShowPortal();
-
             if (gateOpenTimer >= GateOpenDuration && CrossedPortal())
             {
                 EnterNextLevel();
                 return;
             }
         }
+
         previousPlayerPosition = player.transform.position;
     }
 
-private void UpdateObjective()
+    private void UpdateObjective()
     {
         bool hasKey = inventory.slots.Exists(s => s != null && s.item == key && s.count > 0);
         bool keyEquipped = IsKeyEquipped();
         bool cleared = guardian == null || guardian.currentHealth <= 0;
         bool near = NearExit();
-
         string task = !hasKey ? "Tìm chìa khóa tại kho phía Tây Bắc." : !cleared ? "Hạ lính gác ở cửa phía Đông Bắc." : "Đến cổng sáng xanh để sang màn 2.";
         if (portalOpened)
-            task = "Bước qua cổng xoáy để sang màn 2.";
+            task = portalVisualsShown ? "Bước qua cổng xoáy để sang màn 2." : "Cổng đang mở...";
         else if (openingPortal)
             task = "Đang xoay chìa mở cổng...";
         else if (near && hasKey && cleared)
-            task = keyEquipped ? "Chuột phải xoay chìa mở cổng · Bước qua để sang màn 2" : "Trang bị chìa khóa rồi chuột phải mở cổng";
-
+            task = keyEquipped ? "Nhấn chuột phải mở cổng, sau đó bước qua để sang màn 2." : "Đưa chìa vào ô nhanh [1–3], chọn ô rồi nhấn chuột phải.";
         string message = "KHU NGỤC BỎ HOANG\n" + task;
         if (objective.text != message)
             objective.text = message;
-
         bool canInteract = Cursor.lockState == CursorLockMode.Locked && !MouseMovement.CursorCapturedThisFrame;
-        if (near && hasKey && keyEquipped && cleared && !portalOpened && !openingPortal && canInteract && Input.GetMouseButtonDown(1))
-            StartCoroutine(OpenPortal());
+        if (canInteract && Input.GetMouseButtonDown(1))
+            TryOpenPortal();
     }
 
-private bool NearExit()
+    private bool NearExit()
     {
-        if (exitPoint == null)
+        if (exitPoint == null || player == null)
             return false;
-        Vector3 target = exitPoint.position - exitPoint.forward * 0.8f + Vector3.up * 2.5f;
         Vector3 eye = player.transform.position + Vector3.up * 1.2f;
-        return Vector3.Distance(eye, target) < 6f && !Physics.Linecast(eye, target, ~0, QueryTriggerInteraction.Ignore);
+        // Lấy điểm gần nhất trong lòng cổng, đứng lệch vẫn dùng được.
+        Vector3 local = exitPoint.InverseTransformPoint(eye);
+        if (Mathf.Abs(local.x) > 4.5f) return false;
+        local.x = Mathf.Clamp(local.x, -2.2f, 2.2f);
+        local.z = 0.65f;
+        Vector3 target = exitPoint.TransformPoint(local);
+        Vector3 direction = target - eye;
+        if (direction.sqrMagnitude > 42.25f)
+            return false;
+        // Bỏ collider Player; chính khung cổng không được coi là tường chắn tương tác.
+        foreach (var hit in Physics.RaycastAll(eye, direction.normalized, direction.magnitude, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform == player.transform || hit.transform.IsChildOf(player.transform))
+                continue;
+            if (hit.collider.GetComponentInParent<ItemPickup>() != null)
+                continue;
+            if (hit.transform == exitPoint || hit.transform.IsChildOf(exitPoint))
+                continue;
+            return false;
+        }
+
+        return true;
     }
 
-private IEnumerator OpenPortal()
+    // Gợi ý ngay trước cổng, tránh bị chữ nhặt đồ gần đó che mất.
+    public string PortalHint()
+    {
+        if (!NearExit()) return string.Empty;
+        if (portalOpened) return "BƯỚC QUA CỔNG ĐỂ SANG MÀN 2";
+        if (openingPortal) return "ĐANG MỞ CỔNG...";
+        if (guardian != null && guardian.currentHealth > 0f) return "HẠ LÍNH GÁC ĐỂ MỞ CỔNG";
+        return IsKeyEquipped() ? "[CHUỘT PHẢI] MỞ CỔNG" : "CẦM CHÌA I Ở Ô NHANH [1–3]";
+    }
+
+    private IEnumerator OpenPortal()
     {
         if (openingPortal || portalOpened || !IsKeyEquipped())
             yield break;
-
         openingPortal = true;
         GameObject keyModel = GetEquippedKeyModel();
         PlayerCharacterAnimation characterAnimation = FindAnyObjectByType<PlayerCharacterAnimation>();
         if (characterAnimation != null)
             characterAnimation.PlayUnlock();
-
         if (keyModel != null)
             yield return AnimateUnlockKey(keyModel.transform);
-
         AudioClip openSound = Resources.Load<AudioClip>("SFX/DoorOpen");
         if (openSound != null && exitPoint != null)
             AudioSource.PlayClipAtPoint(openSound, exitPoint.position, 0.9f);
-
         gateOpenTimer = 0f;
         if (exitSeal != null)
             exitSeal.SetActive(false);
@@ -152,7 +172,7 @@ private IEnumerator OpenPortal()
         openingPortal = false;
     }
 
-private bool IsKeyEquipped()
+    private bool IsKeyEquipped()
     {
         InventorySlotUI slot = inventory != null ? inventory.GetCurrentEquippedSlot() : null;
         return key != null && slot != null && slot.item == key && slot.count > 0 && GetEquippedKeyModel() != null;
@@ -162,7 +182,6 @@ private bool IsKeyEquipped()
     {
         if (inventory == null || key == null)
             return null;
-
         GameObject keyModel = inventory.FindWeaponInHand(key.itemName);
         return keyModel != null && keyModel.activeInHierarchy ? keyModel : null;
     }
@@ -173,7 +192,6 @@ private bool IsKeyEquipped()
         Quaternion startRotation = keyTransform.localRotation;
         Vector3 insertedPosition = startPosition + new Vector3(-0.1f, 0.16f, 0.22f);
         Quaternion turnedRotation = startRotation * Quaternion.AngleAxis(155f, Vector3.right);
-
         yield return MoveKey(keyTransform, startPosition, startRotation, insertedPosition, turnedRotation, 0.55f);
         yield return new WaitForSeconds(0.12f);
         yield return MoveKey(keyTransform, insertedPosition, turnedRotation, startPosition, startRotation, 0.45f);
@@ -195,32 +213,35 @@ private bool IsKeyEquipped()
         keyTransform.localRotation = toRotation;
     }
 
-
-private void ShowPortal()
+    private void ShowPortal()
     {
         portalVisualsShown = true;
+        for (int i = 0; i < movingGatePieceCount; i++)
+            foreach (var collider in movingGatePieces[i].GetComponentsInChildren<Collider>())
+                collider.enabled = false;
         if (portalVortex == null)
             return;
-
         portalVortex.SetActive(true);
         ParticleSystem[] effects = portalVortex.GetComponentsInChildren<ParticleSystem>(true);
         foreach (ParticleSystem effect in effects)
             effect.Play(true);
     }
 
-
     private bool CrossedPortal()
     {
         Vector3 plane = exitPoint.position + exitPoint.forward * 0.65f;
         Vector3 before = previousPlayerPosition - plane;
         Vector3 now = player.transform.position - plane;
-        float previousSide = Vector3.Dot(before, exitPoint.forward);
-        float currentSide = Vector3.Dot(now, exitPoint.forward);
-        float across = Mathf.Abs(Vector3.Dot(now, exitPoint.right));
-        float height = player.transform.position.y - exitPoint.position.y;
-        return previousSide < 0f && currentSide >= 0f && across < 2.4f && height > 0.3f && height < 6.5f;
+        float from = Vector3.Dot(before, exitPoint.forward);
+        float to = Vector3.Dot(now, exitPoint.forward);
+        if ((from < 0f) == (to < 0f) || Mathf.Abs(from - to) < 0.001f)
+            return false;
+        // Xét điểm cắt để đi nhanh hoặc đi chéo vẫn qua đúng lòng cổng.
+        Vector3 crossing = Vector3.Lerp(before, now, from / (from - to));
+        float across = Mathf.Abs(Vector3.Dot(crossing, exitPoint.right));
+        float height = crossing.y + plane.y - exitPoint.position.y;
+        return across < 2.4f && height > 0.3f && height < 6.5f;
     }
-
 
     private void Defeat()
     {
@@ -234,7 +255,7 @@ private void ShowPortal()
         Cursor.visible = true;
     }
 
-public void EnterNextLevel()
+    public void EnterNextLevel()
     {
         ended = true;
         Time.timeScale = 1;
@@ -251,5 +272,18 @@ public void EnterNextLevel()
     {
         Time.timeScale = 1;
         SceneManager.LoadScene("MainMenu");
+    }
+
+    public void TryOpenPortal()
+    {
+        if (ended || openingPortal || portalOpened || Time.timeScale == 0f)
+            return;
+        if (Cursor.lockState != CursorLockMode.Locked || MouseMovement.CursorCapturedThisFrame)
+            return;
+        if (player.currentHealth <= 0f || !NearExit() || !IsKeyEquipped())
+            return;
+        if (guardian != null && guardian.currentHealth > 0f)
+            return;
+        StartCoroutine(OpenPortal());
     }
 }

@@ -8,6 +8,7 @@ public class WallTrigger : MonoBehaviour
 {
     [Header("UI Component References")]
     public GameObject victoryPanel;
+    public NewEnemyHealth boss;
     public TextMeshProUGUI messageText;
     [Header("--- ẨN CÁC UI KHÁC KHI THẮNG (Tùy chọn) ---")]
     [Tooltip("Kéo các UI/HUD cần ẩn khi hiện bảng Victory vào đây (ví dụ: Thanh máu, Tâm ngắm, Kho đồ...)")]
@@ -57,6 +58,8 @@ public class WallTrigger : MonoBehaviour
 
     public void ShowMessage()
     {
+        // Chỉ tính chiến thắng sau khi Chúa Ngục đã bị hạ.
+        if (boss != null && !boss.IsDead) return;
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Vẽ khung từ sprite; dùng hoa văn đơn giản khi chưa gán skin.
+// Khung sắt tối, nẹp đồng và lớp lót da cho balo và ô đồ.
 [AddComponentMenu("UI/Gothic Inventory Graphic")]
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class GothicInventoryGraphic : MaskableGraphic
@@ -56,7 +56,7 @@ public sealed class GothicInventoryGraphic : MaskableGraphic
         float[] y = { r.yMin, r.yMin + bottom, r.yMax - top, r.yMax };
         float[] u = { tex.x, tex.x + border.x, tex.xMax - border.z, tex.xMax };
         float[] v = { tex.y, tex.y + border.y, tex.yMax - border.w, tex.yMax };
-        Color tint = surface == Surface.Slot ? Color.Lerp(color, new Color(1f, .55f, .55f, color.a), highlight * .3f) : color;
+        Color tint = surface == Surface.Slot ? Color.Lerp(color, new Color(1f, .86f, .57f, color.a), highlight * .3f) : color;
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 3; col++)
             {
@@ -78,33 +78,24 @@ public sealed class GothicInventoryGraphic : MaskableGraphic
     private void DrawPanel(VertexHelper v, Rect r)
     {
         bool small = surface == Surface.Hotbar;
-        Box(v, new Rect(r.x - 5, r.y - 8, r.width + 10, r.height + 10), new Color(0, 0, 0, .36f));
-        Bevel(v, r, 3, C("101316"), C("72726B"), C("07090B"));
-        Bevel(v, Inset(r, 4), 6, C("24282A"), C("474A46"), C("101315"));
-        Bevel(v, Inset(r, 11), 1, C("17191A"), C("B79A66"), C("554630"));
-        Rect inner = Inset(r, 14);
-        Box(v, inner, C("17191B"));
+        Box(v, new Rect(r.x - 3, r.y - 5, r.width + 6, r.height + 6), new Color(0, 0, 0, .42f));
+        Bevel(v, r, 2, C("10151A"), C("7D827E"), C("050709"));
+        Bevel(v, Inset(r, 3), 5, C("252A2B"), C("4E5554"), C("0B1014"));
+        Bevel(v, Inset(r, 9), 1, C("11171B"), C("AA9061"), C("453A28"));
+        Rect inner = Inset(r, 12);
+        Box(v, inner, C("141B20"));
         DrawWoodGrain(v, inner);
-        Bevel(v, Inset(r, 17), 1, new Color(0, 0, 0, 0), C("46423A"), C("292A29"), false);
         DrawPanelCorners(v, r, small);
-        if (!small)
-            DrawPanelDividers(v, r);
+        if (!small) DrawPanelDividers(v, r);
     }
 
-    // Vân gỗ cố định, không tạo texture hoặc đổi Random của gameplay.
+    // Vài đường chìm nhẹ tạo cảm giác lớp lót da, không rối nền.
     private void DrawWoodGrain(VertexHelper v, Rect inner)
     {
-        for (int i = 0; i < 58; i++)
+        for (int i = 0; i < 12; i++)
         {
-            float y = Mathf.Lerp(inner.yMin, inner.yMax, i / 57f);
-            float wave = Mathf.Sin(i * 2.73f) * 1.5f;
-            Line(v, new Vector2(inner.xMin, y), new Vector2(inner.xMax, y + wave), .5f, new Color(.39f, .29f, .19f, i % 4 == 0 ? .12f : .045f));
-        }
-
-        for (int i = 1; i < 6; i++)
-        {
-            float x = Mathf.Lerp(inner.xMin, inner.xMax, i / 6f);
-            Line(v, new Vector2(x, inner.yMin), new Vector2(x, inner.yMax), 1, new Color(0, 0, 0, .16f));
+            float y = Mathf.Lerp(inner.yMin, inner.yMax, i / 11f);
+            Line(v, new Vector2(inner.xMin, y), new Vector2(inner.xMax, y + 1), .5f, new Color(.6f, .52f, .38f, .025f));
         }
     }
 
@@ -113,58 +104,45 @@ public sealed class GothicInventoryGraphic : MaskableGraphic
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sy = -1; sy <= 1; sy += 2)
             {
-                Vector2 corner = new Vector2(sx < 0 ? r.xMin + 18 : r.xMax - 18, sy < 0 ? r.yMin + 18 : r.yMax - 18);
-                Ornament(v, corner, new Vector2(-sx, -sy), small ? .58f : 1f);
-                Rivet(v, corner, small ? 6 : 8);
+                Vector2 p = new Vector2(sx < 0 ? r.xMin + 13 : r.xMax - 13, sy < 0 ? r.yMin + 13 : r.yMax - 13);
+                Line(v, p, p + new Vector2(-sx * 17, 0), 2, C("97805A"));
+                Line(v, p, p + new Vector2(0, -sy * 14), 2, C("97805A"));
+                Rivet(v, p, small ? 2 : 2.7f);
             }
     }
 
     private void DrawPanelDividers(VertexHelper v, Rect r)
     {
         float y = r.yMax - 102;
-        Line(v, new Vector2(r.xMin + 40, y), new Vector2(-18, y), 1, C("63533B"));
-        Line(v, new Vector2(18, y), new Vector2(r.xMax - 40, y), 1, C("63533B"));
-        Diamond(v, new Vector2(r.center.x, y), 5, 7, C("BA9B61"));
-        Diamond(v, new Vector2(r.center.x, r.yMax - 31), 7, 11, C("866B42"));
-        Diamond(v, new Vector2(r.center.x, r.yMax - 31), 3, 6, C("5F2630"));
-        float bottom = r.yMin + 48;
-        Line(v, new Vector2(r.xMin + 40, bottom), new Vector2(r.xMax - 40, bottom), .7f, C("494235"));
+        Line(v, new Vector2(r.xMin + 35, y), new Vector2(r.xMax - 35, y), 1, C("60513B"));
+        Diamond(v, new Vector2(r.center.x, y), 4, 4, C("C0A06B"));
+        Line(v, new Vector2(r.xMin + 35, r.yMin + 45), new Vector2(r.xMax - 35, r.yMin + 45), 1, C("393C38"));
     }
 
     private void DrawSlot(VertexHelper v, Rect r)
     {
-        Color glow = C("EACB8C");
+        Color gold = C("E1C28A");
         if (highlight > .001f)
-        {
-            for (int i = 6; i >= 1; i--)
-                Ring(v, Inset(r, -i), 1.1f, new Color(glow.r, glow.g, glow.b, highlight * .035f * (7 - i)));
-        }
-
-        Box(v, new Rect(r.x + 1, r.y - 3, r.width, r.height), new Color(0, 0, 0, .5f));
-        Bevel(v, r, 2, C("17191B"), Color.Lerp(C("958064"), C("F4DCA5"), highlight), C("080B0E"));
-        Bevel(v, Inset(r, 3), 6, C("4A4133"), Color.Lerp(C("8B795C"), C("D5BA80"), highlight), C("28231E"));
-        Bevel(v, Inset(r, 10), 2, C("121416"), C("1A1713"), C("A18C63"));
+            Ring(v, Inset(r, -2), 2, new Color(gold.r, gold.g, gold.b, highlight * .32f));
+        Box(v, new Rect(r.x, r.y - 3, r.width, r.height), new Color(0, 0, 0, .5f));
+        Bevel(v, r, 2, C("151B1E"), Color.Lerp(C("777D78"), gold, highlight), C("070B0E"));
+        Bevel(v, Inset(r, 3), 3, C("343A38"), Color.Lerp(C("8B7757"), gold, highlight), C("191D1D"));
+        Bevel(v, Inset(r, 7), 2, C("10161B"), C("0B1013"), C("66553C"));
         DrawSlotLining(v, r);
         DrawSlotCorners(v, r);
         if (highlight > .001f)
-            Ring(v, Inset(r, 11), 1.2f, new Color(glow.r, glow.g, glow.b, highlight * .85f));
+            Ring(v, Inset(r, 8), 1, new Color(gold.r, gold.g, gold.b, highlight * .8f));
     }
 
     private void DrawSlotLining(VertexHelper v, Rect r)
     {
-        Rect well = Inset(r, 13);
-        Box(v, well, C("22201E"));
-        for (int i = 0; i < 23; i++)
+        Rect well = Inset(r, 10);
+        Box(v, well, C("1A2227"));
+        Box(v, new Rect(well.x, well.y, well.width, well.height * .4f), new Color(0, 0, 0, .12f));
+        for (int i = 0; i < 7; i++)
         {
-            float y = Mathf.Lerp(well.yMin + 1, well.yMax - 1, i / 22f);
-            Line(v, new Vector2(well.xMin + 1, y), new Vector2(well.xMax - 1, y + Mathf.Sin(i * 4.3f)), .5f, new Color(.52f, .37f, .23f, .10f));
-        }
-
-        // Các vết xước nhỏ trên cạnh đồng.
-        for (int i = 0; i < 14; i++)
-        {
-            float x = Mathf.Lerp(r.xMin + 14, r.xMax - 14, i / 13f);
-            Line(v, new Vector2(x, r.yMax - 5), new Vector2(x + 5, r.yMax - 6), .45f, new Color(.85f, .78f, .61f, .23f));
+            float y = Mathf.Lerp(well.yMin + 3, well.yMax - 3, i / 6f);
+            Line(v, new Vector2(well.xMin + 2, y), new Vector2(well.xMax - 2, y + .5f), .4f, new Color(.7f, .58f, .36f, .055f));
         }
     }
 
@@ -173,60 +151,10 @@ public sealed class GothicInventoryGraphic : MaskableGraphic
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sy = -1; sy <= 1; sy += 2)
             {
-                Vector2 p = new Vector2(sx < 0 ? r.xMin + 7 : r.xMax - 7, sy < 0 ? r.yMin + 7 : r.yMax - 7);
-                Line(v, p + new Vector2(-sx * 2, 0), p + new Vector2(0, -sy * 6), 1, C("B19A70"));
-                Rivet(v, p, 1.6f);
+                Vector2 p = new Vector2(sx < 0 ? r.xMin + 5 : r.xMax - 5, sy < 0 ? r.yMin + 5 : r.yMax - 5);
+                Line(v, p, p + new Vector2(-sx * 7, 0), 1, C("B39B70"));
+                Line(v, p, p + new Vector2(0, -sy * 7), 1, C("B39B70"));
             }
-    }
-
-    private void Ornament(VertexHelper v, Vector2 origin, Vector2 direction, float scale)
-    {
-        for (int axis = 0; axis < 2; axis++)
-        {
-            DrawScroll(v, origin, direction, scale, axis);
-            DrawLeaves(v, origin, direction, scale, axis);
-        }
-    }
-
-    // Hai nét cuộn đối xứng tạo hoa văn góc.
-    private void DrawScroll(VertexHelper v, Vector2 origin, Vector2 direction, float scale, int axis)
-    {
-        Vector2 previous = origin;
-        for (int i = 0; i <= 30; i++)
-        {
-            float t = i / 30f;
-            float a = t * Mathf.PI * 2.1f;
-            float radius = (1 - t) * 13;
-            Vector2 local = new Vector2(25 + Mathf.Cos(a) * radius, 11 + Mathf.Sin(a) * radius);
-            if (axis == 1)
-                local = new Vector2(local.y, local.x);
-            Vector2 next = origin + Vector2.Scale(local * scale, direction);
-            if (i > 0)
-                Line(v, previous, next, 1.2f * scale, C("96856A"));
-            previous = next;
-        }
-    }
-
-    private void DrawLeaves(VertexHelper v, Vector2 origin, Vector2 direction, float scale, int axis)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            Vector2 a = new Vector2(42 + 12 * i, 0);
-            Vector2 b = a + new Vector2(-6, 7);
-            Vector2 c = a + new Vector2(-10, 1);
-            if (axis == 1)
-            {
-                a = new Vector2(a.y, a.x);
-                b = new Vector2(b.y, b.x);
-                c = new Vector2(c.y, c.x);
-            }
-
-            a = origin + Vector2.Scale(a * scale, direction);
-            b = origin + Vector2.Scale(b * scale, direction);
-            c = origin + Vector2.Scale(c * scale, direction);
-            Line(v, a, b, 1.1f * scale, C("96856A"));
-            Line(v, b, c, 1.1f * scale, C("96856A"));
-        }
     }
 
     private void Rivet(VertexHelper v, Vector2 p, float radius)

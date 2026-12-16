@@ -1,26 +1,15 @@
 using UnityEngine;
 
-// Máu quái thường và điều kiện bất tử khi đang gầm.
+// Máu quái thường; vẫn nhận đòn khi đang ngửi hoặc gầm.
 public class EnemyHealth : MonoBehaviour
 {
     [Header("--- CẤU HÌNH MÁU CREEP ---")]
     public float maxHealth = 50f;
     public float currentHealth = 50f;
     [Header("--- TRẠNG THÁI BẤT TỬ ---")]
-    [Tooltip("Bật true thủ công hoặc tự động kiểm tra qua Animator / Animation Event")]
+    [Tooltip("Chỉ bật thủ công khi cần khóa sát thương.")]
     public bool isInvulnerable = false;
     private bool isDead = false;
-    private Animator animator;
-    private void Awake()
-    {
-        // Tự động tìm Animator trên quái hoặc các object con/cha
-        animator = GetComponent<Animator>();
-        if (animator == null)
-            animator = GetComponentInChildren<Animator>();
-        if (animator == null)
-            animator = GetComponentInParent<Animator>();
-    }
-
     private void Start()
     {
         currentHealth = maxHealth;
@@ -47,23 +36,9 @@ public class EnemyHealth : MonoBehaviour
 
     public bool TryApplyDamage(float damageAmount)
     {
-        if (isDead || damageAmount <= 0f)
+        // Hoạt ảnh phát hiện người chơi không chặn đòn chém.
+        if (isDead || isInvulnerable || damageAmount <= 0f)
             return false;
-        // Creep không nhận sát thương khi đang Sniff hoặc Roar.
-        if (animator != null)
-        {
-            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            if (stateInfo.IsName("Creep|Sniff_Action") || stateInfo.IsName("Creep|Roar_Action"))
-            {
-                return false;
-            }
-        }
-
-        if (isInvulnerable)
-        {
-            return false;
-        }
-
         currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
         GameSoundEffects.PlayMonsterHit(transform.position);
         EnemyHitEffect.Flash(gameObject);
